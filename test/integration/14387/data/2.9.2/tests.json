@@ -1,0 +1,643 @@
+{
+    "run": {
+        "brunhilda-version": "2.9.2",
+        "date-time": "2026-10-07 14:38:21.103355",
+        "dut": "",
+        "env-info": {
+            "execution_time": 0.03472080000574351,
+            "hostname": "test-host",
+            "name": "",
+            "pyversion": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+            "system": "Windows-10-10.0.26200-SP0",
+            "timestamp_finish": "2026-10-07 14:38:21.141500",
+            "timestamp_start": "2026-10-07 14:38:21.103355"
+        },
+        "level": "",
+        "user-data": null
+    },
+    "test-cases": [
+        {
+            "description": "\n    Some test case docstring.\n    ",
+            "id": 0,
+            "name": "TestCaseA",
+            "time": 0.023773299999447772
+        },
+        {
+            "description": "\n    Some test case docstring.\n    ",
+            "id": 1,
+            "name": "TestCaseB",
+            "time": 0.01094750000629574
+        }
+    ],
+    "tests": [
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.004309899999498157,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_01_1"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.0021850999983143993,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_02_2"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.0001159999992523808,
+            "errors": [],
+            "extra": [],
+            "level": "",
+            "output": ".",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "PASSED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_03_3"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.00010870000187424012,
+            "errors": [],
+            "extra": [],
+            "level": "",
+            "output": ".",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "PASSED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_04_4"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 9.520000094198622e-05,
+            "errors": [],
+            "extra": [],
+            "level": "",
+            "output": ".",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "PASSED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_05_5"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.00020120000044698827,
+            "errors": [],
+            "extra": [],
+            "level": "",
+            "output": ".",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "PASSED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_06_6"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.0031875999993644655,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_07_7"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.0035471999981382396,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_08_8"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.002498199999536155,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_09_9"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.002291000000695931,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_10_10"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.002995099999679951,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_11_11"
+        },
+        {
+            "case": "TestCaseA",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.002238100001704879,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseA.test_01_12_12"
+        },
+        {
+            "case": "TestCaseB",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.00013660000331583433,
+            "errors": [],
+            "extra": [],
+            "level": "",
+            "output": ".",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "PASSED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "second_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseB.test_01_1_A"
+        },
+        {
+            "case": "TestCaseB",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.00012459999925340526,
+            "errors": [],
+            "extra": [],
+            "level": "",
+            "output": ".",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "PASSED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "second_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseB.test_01_2_B"
+        },
+        {
+            "case": "TestCaseB",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.003995700000814395,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 31, in test_01\n    self.assertTrue(param.isupper())\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "second_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseB.test_01_3_c"
+        },
+        {
+            "case": "TestCaseB",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.003429200001846766,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 31, in test_01\n    self.assertTrue(param.isupper())\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "second_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseB.test_01_4_d"
+        },
+        {
+            "case": "TestCaseB",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.00012540000170702115,
+            "errors": [],
+            "extra": [],
+            "level": "",
+            "output": ".",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "PASSED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "second_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseB.test_01_5_E"
+        },
+        {
+            "case": "TestCaseB",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.0030312999988382217,
+            "errors": [
+                "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 31, in test_01\n    self.assertTrue(param.isupper())\nAssertionError: False is not true\n"
+            ],
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "{'type': 'text', 'value': 'False is not true'}"
+                }
+            ],
+            "level": "",
+            "output": "F",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "FAILED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "second_ddt-#"
+                ]
+            },
+            "test_id": "TestCaseB.test_01_6_f"
+        },
+        {
+            "case": "TestCaseB",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.00010470000052009709,
+            "errors": [],
+            "extra": [],
+            "level": "",
+            "output": ".",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "PASSED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "normal_test"
+                ]
+            },
+            "test_id": "TestCaseB.test_02"
+        }
+    ]
+}

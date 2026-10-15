@@ -77,6 +77,7 @@ Sample:
 Example:
 
 ```python
+@test-id: Test01
 @execution: automatic
 @exec-time: 46
 @spec: requirement_156
@@ -90,6 +91,23 @@ Example:
 >
 > - `@spec` - used for linking test to requirement
 > - `@execution` - used for *Tests Execution* graph in *Test Run Report* and *Test Summary Report*
+
+> [!IMPORTANT]
+> If tag `test-id` is present, it is used as a **unique** identifier.
+> **Each test must have this tag unique!**
+>
+> For DDT tests you **must** use `#` as an index placeholder for `test-id` tag, e.g., `@test-id: my_ddt_test-#` leads to `my_ddt_test-1`, `my_ddt_test-2`, ...
+>
+> ```python
+>   @ddt.data(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+>   def my_ddt_test(self, param):
+>     """
+>     @test-id: my_ddt_test-#
+>     @execution: automatic
+>     @spec: REQ_G04
+>     """
+>     self.assertIn(param, [2, 5, 7])
+>```
 
 ### Description Field
 

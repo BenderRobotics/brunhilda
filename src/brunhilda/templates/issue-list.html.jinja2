@@ -43,12 +43,12 @@
         {% for path, report in reports.items() %}
             {% set ns.test_id = '' %}
             {% for issue in report.errors %}
-                {% if ns.test_id != issue.test %}
+                {% if ns.test_id != issue.test_uuid %}
                     {% if ns.test_id != '' %}
                 </tbody>
                     {% endif %}
-                    {% set ns.test_id = issue.test %}
-                <tbody id="{{ issue.test }}_{{ report.run.level }}">
+                    {% set ns.test_id = issue.test_uuid %}
+                <tbody id="{{ issue.test_uuid }}">
                 {% endif %}
                 {% if issue.justified|lower == 'yes' %}
                     {% set class_justification = 'issue--justified' %}
@@ -60,10 +60,10 @@
                 {% else %}
                     {% set test_plan_path = test_plan_paths['_'] %}
                 {% endif %}
-                    <tr class="{{ class_justification }}" {% if issue['sub-test'] %}id="{{ issue['sub-test'] }}_{{ report.run.level }}"{% endif %}>
+                    <tr class="{{ class_justification }}" {% if issue['subtest_uuid'] %}id="{{ issue['subtest_uuid'] }}"{% endif %}>
                         <td>{{ report.run.dut }}</td>
                         <td>{{ report.run.level }}</td>
-                        <td><a href="{{ test_plan_path }}#{{ issue.test }}_{{ report.run.level }}">{{ issue['sub-test'] or issue.test }}</a></td>
+                        <td><a href="{{ test_plan_path }}#{{ issue.test_uuid }}">{{ issue['sub-test'] or issue.test }}</a></td>
                         <td><ul>
                             {% for spec in issue.tags.spec%}
                             <li>{{ spec }}</li>
@@ -71,7 +71,7 @@
                         </ul></td>
                         <td>
                         {% if issue.html_report_path != "" %}
-                            <a href="{{ issue.html_report_path }}#{{ issue.test }}">ERROR</a>
+                            <a href="{{ issue.html_report_path }}#{{ issue.test_uuid }}">ERROR</a>
                         {% else %}
                             ERROR
                         {% endif %}
@@ -101,12 +101,12 @@
             {% set ns.test_id = '' %}
 
             {% for issue in report.failures %}
-                {% if ns.test_id != issue.test %}
+                {% if ns.test_id != issue.test_uuid %}
                     {% if ns.test_id != '' %}
                 </tbody>
                     {% endif %}
-                    {% set ns.test_id = issue.test %}
-                <tbody id="{{ issue.test }}_{{ report.run.level }}">
+                    {% set ns.test_id = issue.test_uuid %}
+                <tbody id="{{ issue.test_uuid }}">
                 {% endif %}
                 {% if issue.justified|lower == 'yes' %}
                     {% set class_justification = 'issue--justified' %}
@@ -118,10 +118,10 @@
                 {% else %}
                     {% set test_plan_path = test_plan_paths['_'] %}
                 {% endif %}
-                    <tr class="{{ class_justification }}" {% if issue['sub-test'] %}id="{{ issue['sub-test'] }}_{{ report.run.level }}"{% endif %}>
+                    <tr class="{{ class_justification }}" {% if issue['subtest_uuid'] %}id="{{ issue['subtest_uuid'] }}"{% endif %}>
                         <td>{{ report.run.dut }}</td>
                         <td>{{ report.run.level }}</td>
-                        <td><a href="{{ test_plan_path }}#{{ issue.test }}_{{ report.run.level }}">{{ issue['sub-test'] or issue.test }}</a></td>
+                        <td><a href="{{ test_plan_path }}#{{ issue.test_uuid }}">{{ issue['sub-test'] or issue.test }}</a></td>
                         <td><ul>
                             {% for spec in issue.tags.spec%}
                             <li>{{ spec }}</li>
@@ -129,7 +129,7 @@
                         </ul></td>
                         <td>
                         {% if issue.html_report_path != "" %}
-                            <a href="{{ issue.html_report_path }}#{{ issue.test }}">FAIL</a>
+                            <a href="{{ issue.html_report_path }}#{{ issue.test_uuid }}">FAIL</a>
                         {% else %}
                             FAIL
                         {% endif %}

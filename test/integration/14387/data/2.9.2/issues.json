@@ -1,0 +1,298 @@
+{
+    "errors": [],
+    "failures": [
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test": "TestCaseA.test_01_01_1"
+        },
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test": "TestCaseA.test_01_02_2"
+        },
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test": "TestCaseA.test_01_07_7"
+        },
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test": "TestCaseA.test_01_08_8"
+        },
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test": "TestCaseA.test_01_09_9"
+        },
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test": "TestCaseA.test_01_10_10"
+        },
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test": "TestCaseA.test_01_11_11"
+        },
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 16, in test_01\n    self.assertTrue(param in range(3, 7))\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "first_ddt-#"
+                ]
+            },
+            "test": "TestCaseA.test_01_12_12"
+        },
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 31, in test_01\n    self.assertTrue(param.isupper())\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "second_ddt-#"
+                ]
+            },
+            "test": "TestCaseB.test_01_3_c"
+        },
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 31, in test_01\n    self.assertTrue(param.isupper())\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "second_ddt-#"
+                ]
+            },
+            "test": "TestCaseB.test_01_4_d"
+        },
+        {
+            "bug-id": "",
+            "comment": "",
+            "extra": [
+                {
+                    "type": "text",
+                    "value": "False is not true"
+                }
+            ],
+            "justified": "",
+            "message": "Traceback (most recent call last):\n  File \"C:\\Users\\host\\Desktop\\bbb\\.venv\\Lib\\site-packages\\ddt.py\", line 221, in wrapper\n    return func(self, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\host\\Desktop\\bbb\\test.py\", line 31, in test_01\n    self.assertTrue(param.isupper())\nAssertionError: False is not true\n",
+            "result": "FAILED",
+            "sub-test": null,
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    "second_ddt-#"
+                ]
+            },
+            "test": "TestCaseB.test_01_6_f"
+        }
+    ],
+    "run": {
+        "brunhilda-version": "2.9.2",
+        "date-time": "2026-10-07 14:38:21.103355",
+        "dut": "",
+        "level": "",
+        "user-data": null
+    }
+}

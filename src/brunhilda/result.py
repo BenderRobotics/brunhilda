@@ -138,6 +138,8 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             'hostname': socket.gethostname(),
             'name': self._name,
         }
+        self._ddt_counter: Dict[str, Any] = {'last_uuid': '', 'index': 1}
+        self._test_metadata: Dict[str, Any] = {}
         self._clean()
 
     @property
@@ -370,6 +372,14 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         finally:
             return save_path
 
+    def _get_ddt_uuid_index(self, uuid: str) -> int:
+        if uuid == self._ddt_counter['last_uuid']:
+            self._ddt_counter['index'] += 1
+        else:
+            self._ddt_counter = {'last_uuid': uuid, 'index': 1}
+
+        return self._ddt_counter['index']
+
     def startTestRun(self):
         self._clean()
         super().startTestRun()
@@ -426,6 +436,25 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         self.stream._buffer = self.stream_buffer
         test.extra = []
         test.steps = []
+
+        # Test metadata
+        tags = parse_tags(test._testMethodDoc)
+        test_id = self._get_test_id(test)
+
+        # Create UUID
+        if uuid := tags.get('test-id', None):
+            id_tag = uuid[0]
+            if '#' in id_tag:
+                replaced_placeholder = id_tag.replace('#', str(self._get_ddt_uuid_index(id_tag)))
+                tags['test-id'] = [replaced_placeholder]
+                uuid = f'{replaced_placeholder}_{self._name}'
+            else:
+                uuid = f'{id_tag}_{self._name}'
+        else:
+            uuid = f'{test_id}_{self._name}'
+
+        self._test_metadata = {'uuid': uuid, 'tags': tags, 'test_id': test_id}
+
         super().startTest(test)
 
     def stopTest(self, test: unittest.TestCase):
@@ -468,8 +497,9 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         elif self.results['testcases'][testcase_name]['passed'] != 0:
             self.results['testcases'][testcase_name]['result'] = PASSED
 
-        test_id = self._get_test_id(test)
-        test_tags = parse_tags(test._testMethodDoc)
+        uuid = self._test_metadata['uuid']
+        test_id = self._test_metadata['test_id']
+        test_tags = self._test_metadata['tags']
         level = self._name
         output = self.stream_buffer.read()
         test_time = self.test_execution_time
@@ -481,6 +511,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'subtests': self.subtests,
                 'skip_reason': self.skip_reason,
                 'id': test_id,
+                'test_uuid': uuid,
                 'name': test._testMethodName,
                 'time': test_time,
                 'description': parse_description(test._testMethodDoc),
@@ -512,8 +543,8 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 self._summary.levels[level]['execution'][execution] += 1
 
         self._record(
-            testcase_name, test_id, test.steps, test._testMethodDoc, self._last_result, self.skip_reason, self.subtests,
-            test_time, output, self._errors_strings, test.extra
+            testcase_name, test_id, uuid, test.steps, test._testMethodDoc, self._last_result, self.skip_reason,
+            self.subtests, test_time, output, self._errors_strings, test.extra
         )
 
     def addSuccess(self, test: unittest.TestCase):
@@ -541,12 +572,13 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                     if img is not None:
                         test.extra.append(ex)
 
-            test_id = self._get_test_id(test)
+            test_id = self._test_metadata['test_id']
             self._process_test_extra(test, test_id)
 
             self._issues['errors'].append(
                 {
                     'test': test_id,
+                    'test_uuid': self._test_metadata['uuid'],
                     'sub-test': None,
                     'result': ERRORED,
                     'message': self._exc_info_to_string(err, test),
@@ -554,7 +586,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                     'bug-id': '',
                     'comment': '',
                     'justified': '',
-                    'tags': parse_tags(test._testMethodDoc)
+                    'tags': self._test_metadata['tags']
                 }
             )
         except AttributeError:
@@ -576,12 +608,13 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             for ex in err[1].args:
                 test.extra.append(ex)
 
-        test_id = self._get_test_id(test)
+        test_id = self._test_metadata['test_id']
         self._process_test_extra(test, test_id)
 
         self._issues['failures'].append(
             {
                 'test': test_id,
+                'test_uuid': self._test_metadata['uuid'],
                 'sub-test': None,
                 'result': FAILED,
                 'message': self._exc_info_to_string(err, test),
@@ -589,7 +622,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'bug-id': '',
                 'comment': '',
                 'justified': '',
-                'tags': parse_tags(test._testMethodDoc)
+                'tags': self._test_metadata['tags']
             }
         )
         self._errors_strings.append(self._exc_info_to_string(err, test))
@@ -609,15 +642,18 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         if err is not None:
             subtest.extra += list(err[1].args)
 
-        test_id = self._get_test_id(test)
+        test_id = self._test_metadata['test_id']
+        test_uuid = self._test_metadata['uuid']
         subtest_id = subtest.id().lstrip(test.__module__ + '.')
+        subtest_uuid = self._test_metadata['uuid'] + subtest.id().split(' ', 1)[1].replace(' ', '')
         self._process_test_extra(subtest, subtest_id)
         num = 1 + len(self.subtests)
 
         self.subtests.append(
             {
                 'num': num,
-                'id': subtest_id,
+                'subtest_id': subtest_id,
+                'subtest_uuid': subtest_uuid,
                 'name': str(dict(subtest.params)),
                 'result': PASSED,
                 'extra': subtest.extra,
@@ -646,6 +682,8 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
 
             issue = {
                 'test': test_id,
+                'test_uuid': test_uuid,
+                'subtest_uuid': subtest_uuid,
                 'sub-test': subtest_id,
                 'num': num,
                 'message': err_str,
@@ -654,7 +692,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'bug-id': '',
                 'comment': '',
                 'justified': '',
-                'tags': parse_tags(test._testMethodDoc)
+                'tags': self._test_metadata['tags']
             }
 
             self._issues['errors' if subtest_result == ERRORED else 'failures'].append(issue)
@@ -676,7 +714,8 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             self.subtests.append(
                 {
                     'num': 1 + len(self.subtests),
-                    'id': subtest_id,
+                    'subtest_id': subtest_id,
+                    'subtest_uuid': f"{self._test_metadata['uuid'] + test.id().split(' ', 1)[1].replace(' ', '')}",
                     'name': str(dict(test.params)),
                     'result': SKIPPED,
                     'reason': reason,
@@ -711,6 +750,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         self,
         testcase_name: str,
         test_id: str,
+        uuid: str,
         test_steps: List[Dict[str, Any]],
         description: str,
         result: Result,
@@ -737,7 +777,6 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         :param extra: extra test result data (text, image reference)
         """
         requirements = parse_requirements(description)
-        tags = parse_tags(description)
         steps = parse_steps(test_steps, description)
         description = parse_description(description)
 
@@ -746,11 +785,12 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             {
                 'case': testcase_name,
                 'result': result,
-                'tags': tags,
+                'tags': self._test_metadata['tags'],
                 'description': description,
                 'steps': steps,
                 'requirements': requirements,
                 'test_id': test_id,
+                'test_uuid': uuid,
                 'comment': comment,
                 'level': self._name,
                 'subtests': deepcopy(subtests),

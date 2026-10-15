@@ -15,7 +15,7 @@
                 "-m",
                 "pytest",
                 "--cov=src",
-                "test"
+                "test/unit"
             ],
             "group": {
                 "kind": "test",
@@ -34,6 +34,7 @@
             "args": [
                 "-m",
                 "pytest",
+                "--ignore-glob=**/data/*",
                 "test/integration"
             ],
             "group": {

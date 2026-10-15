@@ -108,7 +108,7 @@ class Reporter:
                             justified = issue['justified'].lower().strip() == 'yes'
                             justifications.append(justified)
 
-                            issue_list_link = f"{issue['sub-test'] if issue['sub-test'] else issue['test']}_{test['level']}"
+                            issue_list_link = issue.get('subtest_uuid', issue['test_uuid'])
                             issue_result = 'JUSTIFIED' if justified else issue['result']
 
                             detail = {'link': issue_list_link, 'result': issue_result}
@@ -129,7 +129,7 @@ class Reporter:
 
                                 if subtest_result not in ('FAILED', 'ERRORED'):
                                     continue
-                                if subtest['id'] != issue['sub-test']:
+                                if subtest['subtest_uuid'] != issue.get('subtest_uuid'):
                                     continue
 
                                 is_match = (
@@ -270,8 +270,15 @@ class Reporter:
 
             for test in tests_list:
                 test['html_report_path'] = report_path
-                # More unique ID for handling the running of a single test from multiple levels
-                test['test_id_with_level'] = f"{test['test_id']}_{test['level']}"
+
+                # Backward compatibility (since v2.10.0 `test_uuid` is the unique identifier)
+                if 'test_uuid' not in test:
+                    test['test_uuid'] = f"{test['test_id']}_{test['level']}"
+
+                    if subtests := test['subtests']:
+                        for subtest in subtests:
+                            st_id = subtest['subtest_id'] = str(subtest['id'])
+                            subtest['subtest_uuid'] = f'{st_id.replace(" ", "")}_{test["level"]}'
 
                 # Backward compatibility (EMPTY result was replaced by NOT-EXECUTED)
                 if test['result'] == 'EMPTY':
@@ -310,6 +317,13 @@ class Reporter:
                 elif r'\n' in issue['comment']:
                     # Comment in yaml is written in single quotes
                     issue['comment'] = issue['comment'].replace(r'\n', '<br />')
+
+                # Backward compatibility (since v2.10.0 `test_uuid` is the unique identifier)
+                if 'test_uuid' not in issue:
+                    level = issues['run']['level']
+                    issue['test_uuid'] = f"{issue['test']}_{level}"
+                    if subtest := issue['sub-test']:
+                        issue['subtest_uuid'] = f"{subtest.replace(' ', '')}_{level}"
 
             self._issues[path] = issues
 
@@ -490,17 +504,14 @@ class Reporter:
         test_name_to_html_report_path = {}
         for tests in self._tests.values():
             for test in tests:
-                test_id = test['test_id_with_level']
                 report_path = test['html_report_path']
-                test_name_to_html_report_path[test_id] = rel_path(
-                    self._issue_list_path, report_path
-                ) if report_path != '' else ''
+                test_name_to_html_report_path[
+                    test['test_uuid']] = rel_path(self._issue_list_path, report_path) if report_path != '' else ''
 
         for file_issues in self._issues.values():
             for result in ('errors', 'failures'):
                 for issue in file_issues[result]:
-                    test_id = f"{ issue['test'] }_{ file_issues['run']['level'] }"
-                    issue['html_report_path'] = test_name_to_html_report_path[test_id]
+                    issue['html_report_path'] = test_name_to_html_report_path[issue['test_uuid']]
 
     def print_requirements_summary(
         self,

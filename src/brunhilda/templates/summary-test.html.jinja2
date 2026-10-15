@@ -115,12 +115,12 @@
         {% set total_rows = [issue_count + has_test_comment, 1] | max %}
 
         {% for i in range(total_rows) %}
-            <tr class="test_level--{{ test_case.level }} {{ test_result_class }} filterable" data-filter="{{ test_case.test_id }}" data-filter-id="{{ test_case["tags"].get("test-id", [])[0] if test_case["tags"].get("test-id") else "" }}">
+            <tr class="test_level--{{ test_case.level }} {{ test_result_class }} filterable" data-filter="{{ test_case.test_id }}" data-filter-id="{{ test_case['tags'].get('test-id', []) | join(' ') }}">
 
             {% if i == 0 %}
                 <td class="test__level" rowspan="{{ total_rows }}">{{ test_case.level|capitalize }}</td>
-                <td class="test__id" rowspan="{{ total_rows }}">{{ test_case["tags"].get("test-id", [])[0] if test_case["tags"].get("test-id") else "" }}</td>
-                <td class="test__name" rowspan="{{ total_rows }}"><a href="{{ test_plan_path }}#{{ test_case.test_id_with_level }}">{{ test_case.test_id }}</a></td>
+                <td class="test__id" rowspan="{{ total_rows }}">{{ test_case["tags"]['test-id'][0] if test_case["tags"].get("test-id") else "" }}</td>
+                <td class="test__name" rowspan="{{ total_rows }}"><a href="{{ test_plan_path }}#{{ test_case.test_uuid }}">{{ test_case.test_id }}</a></td>
                 <td class="test__requirement" rowspan="{{ total_rows }}">
                     {% for req in test_case.requirements %}
                         <div class="req-item">{{ req }}</div>
@@ -129,7 +129,7 @@
                 <td class="test__result" rowspan="{{ total_rows }}">
                     {% if test_case.result == 'EMPTY' %}
                     {% elif test_case.html_report_path != "" %}
-                        <a href="{{ test_case.html_report_path }}#{{ test_case.test_id }}">{{ test_case.result }}</a>
+                        <a href="{{ test_case.html_report_path }}#{{ test_case.test_uuid }}">{{ test_case.result }}</a>
                     {% else %}
                             <a>{{ test_case.result }}</a>
                     {% endif %}

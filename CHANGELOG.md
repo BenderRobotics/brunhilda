@@ -1,5 +1,20 @@
 # Brunhilda project changelog
 
+## 2.10.0 (2026-xx-xx)
+
+### 🪄 Added
+
+- Add support for `@test-id` tag index placeholder (`#`) for DDT tests (refs [#14387](https://redmine.benderrobotics.com/issues/14387))
+
+### 🐛 Fixed
+
+
+### 🏗️ Changed
+
+- Use new unique identifier based on `@test-id` tag (refs [#14387](https://redmine.benderrobotics.com/issues/14387))
+
+### 🗑️ Removed
+
 ## 2.9.3 (2026-10-15)
 
 ### 🐛 Fixed

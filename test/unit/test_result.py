@@ -194,6 +194,7 @@ class TestBRunhildaTestResult:
         result_instance.startTest(dummy_test_case)
 
         subtest = unittest.TestCase()
+        subtest.id = lambda: 'test_dummy (param = 1)'
         subtest.params = {'param': 1}
         subtest._testMethodName = 'test_dummy'
 
@@ -270,3 +271,48 @@ class TestBRunhildaTestResult:
         # YAML
         result_instance._serialize(data, 'output.yaml')
         mock_write.assert_called()
+
+    def test_uuid_default_without_test_id_tag(self, result_instance, dummy_test_case, mocker):
+        mocker.patch.object(target_module, 'parse_tags', return_value={'tag': 'val'})
+
+        result_instance.startTest(dummy_test_case)
+
+        expected_test_id = result_instance._get_test_id(dummy_test_case)
+        expected_uuid = f'{expected_test_id}_TestRun'
+
+        assert result_instance._test_metadata['uuid'] == expected_uuid
+
+        result_instance.stopTest(dummy_test_case)
+
+        test_record = result_instance.results['testcases']['DummyTest']['tests'][0]
+        assert test_record['test_uuid'] == expected_uuid
+
+    def test_uuid_with_static_test_id_tag(self, result_instance, dummy_test_case, mocker):
+        mocker.patch.object(target_module, 'parse_tags', return_value={'test-id': ['TC-100']})
+
+        result_instance.startTest(dummy_test_case)
+
+        expected_uuid = 'TC-100_TestRun'
+        assert result_instance._test_metadata['uuid'] == expected_uuid
+        assert result_instance._test_metadata['tags']['test-id'] == ['TC-100']
+
+        result_instance.stopTest(dummy_test_case)
+
+        test_record = result_instance.results['testcases']['DummyTest']['tests'][0]
+        assert test_record['test_uuid'] == expected_uuid
+
+    def test_uuid_with_ddt_placeholder(self, result_instance, dummy_test_case, mocker):
+        mocker.patch.object(target_module, 'parse_tags', return_value={'test-id': ['DDT-#']})
+        result_instance.startTest(dummy_test_case)
+        assert result_instance._test_metadata['tags']['test-id'] == ['DDT-1']
+        result_instance.stopTest(dummy_test_case)
+
+        mocker.patch.object(target_module, 'parse_tags', return_value={'test-id': ['DDT-#']})
+        result_instance.startTest(dummy_test_case)
+        assert result_instance._test_metadata['tags']['test-id'] == ['DDT-2']
+        result_instance.stopTest(dummy_test_case)
+
+        mocker.patch.object(target_module, 'parse_tags', return_value={'test-id': ['OTHER-#']})
+        result_instance.startTest(dummy_test_case)
+        assert result_instance._test_metadata['tags']['test-id'] == ['OTHER-1']
+        result_instance.stopTest(dummy_test_case)

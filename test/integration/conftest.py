@@ -8,6 +8,19 @@ from bs4 import BeautifulSoup
 from brunhilda import BRunhilda, BRunhildaTestLoader, Reporter
 
 
+def pytest_configure(config):
+    config.addinivalue_line(
+        'markers',
+        'only_actual_data: run test only with actual data (skip legacy)',
+    )
+
+
+def pytest_runtest_setup(item: pytest.Item):
+    if item.get_closest_marker('only_actual_data'):
+        if (hasattr(item, 'callspec') and item.callspec.params.get('generated_reports') == 'original_data'):
+            pytest.skip('Test is marked with @pytest.mark.only_actual_data and ignores legacy data.')
+
+
 @pytest.fixture(
     scope='module',
     params=['original_data', 'actual_data'],

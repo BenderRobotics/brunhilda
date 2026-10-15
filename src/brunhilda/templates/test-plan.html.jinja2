@@ -33,7 +33,7 @@
         <h2>Table of Contents</h2>
         <ol class="toc__list">
 {% for test in tests %}
-        <li class="toc__item"><a href="#{{ test.test_id_with_level }}">{{ test.test_id }} {% if test.level != "" %}({{ test.level}}){% endif %}</a></li>
+        <li class="toc__item"><a href="#{{ test.test_uuid }}">{{ test.test_id }} {% if test.level != "" %}({{ test.level}}){% endif %}</a></li>
 {% endfor %}
         </ol>
     </section>
@@ -43,7 +43,7 @@
         <div id="{{ test.case }}"></div>
     {% endif %}
 
-    <section id="{{ test.test_id_with_level }}" class="testdef">
+    <section id="{{ test.test_uuid }}" class="testdef">
         <h2 id="{{ test.test_id }}">{{ test.test_id }} {% if test.level != "" %}({{ test.level}}){% endif %}</h2>
         <div class="test__tags">
         <table class="test__tags__table">

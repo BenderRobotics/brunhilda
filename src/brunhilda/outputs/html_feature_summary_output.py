@@ -139,7 +139,7 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
                 bar_format=self.TQDM_BAR_FORMAT
             )
         ):
-            test_case_id = test['test_id_with_level'] + test['subtest_id']
+            test_case_id = test['test_uuid'] + test['subtest_id']
 
             seen_reqs_in_test = set()
             for requirement in test.get('requirements', []):
@@ -189,7 +189,9 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
                                 if test_case_id not in requirement_tests[link]:
                                     if params:
                                         for parameter in params:
-                                            test_group = test['test_id'] + f' {parameter}:{params[parameter]}'
+                                            test_group = (
+                                                test['test_id'] + f' {parameter}:{params[parameter]}', test['level']
+                                            )
 
                                             if test_group not in entry['links'][link]:
                                                 entry['links'][link][test_group] = {
@@ -210,7 +212,7 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
                                                     entry['links'][link][test_group]['seen_tests'].add(test_case_id)
                                                     feature_results.append(test_case['result'])
                                     else:
-                                        test_group = test['test_id_with_level']
+                                        test_group = (test['test_id'], test['level'])
 
                                         if test_group not in entry['links'][link]:
                                             entry['links'][link][test_group] = {

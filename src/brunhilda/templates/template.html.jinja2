@@ -106,8 +106,8 @@
                 const hash = window.location.hash;
 
                 if (hash) {
-                    const testId = hash.substring(1); // remove # from hash
-                    const checkboxId = 'test_expand.' + testId;
+                    const testUUID = hash.substring(1); // remove # from hash
+                    const checkboxId = 'test_expand.' + testUUID;
                     const $checkbox = $('#' + CSS.escape(checkboxId));
 
                     if ($checkbox.length && !$checkbox.prop('checked')) {
@@ -204,8 +204,8 @@
 
                             {% for test in testcase.tests %}
                             {% set count.value = count.value + 1 %}
-                            <div class="test test--{{ test.result|lower|replace(' ', '-') }}" id="{{ testcase.name }}.{{ test.name }}" result-nth="{{count.value}}">
-                                <label class="test__header" for="test_expand.{{ testcase.name }}.{{ test.name }}">
+                            <div class="test test--{{ test.result|lower|replace(' ', '-') }}" id="{{ test.test_uuid }}" result-nth="{{count.value}}">
+                                <label class="test__header" for="test_expand.{{ test.test_uuid }}">
                                     <span class="test__result">{{ test.result|lower }}</span>
                                     <span class="test__name">
                                         <strong>{{ test.name }}</strong>
@@ -220,7 +220,7 @@
                                     </span>
                                     <span class="test__time">{{ '%0.3f'|format(test.time|float) }}s</span>
                                 </label>
-                                <input type="checkbox" id="test_expand.{{ testcase.name }}.{{ test.name }}" class="test__expander">
+                                <input type="checkbox" id="test_expand.{{ test.test_uuid }}" class="test__expander">
                                 <div class="test__detail">
                                     <div class="test__detail__content">
                                         {% if test.skip_reason %}
@@ -292,7 +292,7 @@
                                                     {% endfor %}
                                                 {% endif %}
                                                 <tr class="subtest subtest--{{ subtest.result|lower|replace(' ', '-') }} {% if ns.has_image %}subtest__has_image{% endif %}"
-                                                    id="{{ subtest.id|replace(' ', '_') }}">
+                                                    id="{{ subtest.subtest_uuid }}">
                                                     <td class="subtest__num">{{ subtest.num }}</td>
                                                     <td class="subtest__name">{{ subtest.name }}</td>
                                                     <td class="subtest__result">{{ subtest.result }}</td>
