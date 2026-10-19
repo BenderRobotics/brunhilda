@@ -10,6 +10,7 @@
 
 ### 🐛 Fixed
 
+- Adapt test name cells in features summary using underscore as a place for line wrap (refs [#14462](https://redmine.benderrobotics.com/issues/14462))
 
 ### 🏗️ Changed
 

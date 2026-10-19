@@ -251,7 +251,7 @@
                                                         {% endif %}
                                                     {% endfor %}
 
-                                                    <button type="button" class="collapsible">{{ test_group[0] }} ({{ test_cases_ok.value }}/{{ feature.links[link][test_group].tests|length }} tests)</button>
+                                                    <button type="button" class="collapsible">{{ test_group[0] | e | replace('_', '_<wbr>') | safe  }} ({{ test_cases_ok.value }}/{{ feature.links[link][test_group].tests|length }} tests)</button>
                                                     <div class="collapsible__content">
                                                     <ul>
                                                     {% for test_case in feature.links[link][test_group].tests %}
@@ -287,7 +287,7 @@
                                                             {% else %}
                                                                 {{ test_case.result|lower }}
                                                             {% endif %}
-                                                            <a href="{{ test_plan_path }}#{{ test_case.test_uuid }}">{{ test_case.test_id }} {{ test_case.subtest_id }}</a>
+                                                            <a href="{{ test_plan_path }}#{{ test_case.test_uuid }}">{{ test_case.test_id | e | replace('_', '_<wbr>') | safe }} {{ test_case.subtest_id }}</a>
                                                         </li>
                                                     {% endfor %}
                                                     </ul>
