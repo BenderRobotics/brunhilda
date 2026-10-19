@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import base64
 import datetime
 import io
@@ -10,15 +12,15 @@ import time
 import unittest
 from copy import deepcopy
 from io import BytesIO
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, TextIO, Tuple, Union
+from typing import TYPE_CHECKING, Any, TextIO, cast
 
 import colorama
 import simplejson as json
 import yaml
 from PIL import Image
+from typing_extensions import override
 
 from .data import Result, Summary
-from .outputs.output import Output
 from .parser import parse_description, parse_requirements, parse_steps, parse_tags
 from .rel_path import rel_path
 
@@ -53,7 +55,7 @@ def yaml_str_presenter(dumper, text):
     return dumper.represent_scalar('tag:yaml.org,2002:str', text)
 
 
-class CatchedStream():
+class CatchedStream:
     """
     Adds additional shared buffer stream to the given stream allowing
     to catch all stream outputs in the chronological order.
@@ -82,7 +84,7 @@ class CatchedStream():
         self._buffer.write(arg)
         return self.stream.write(arg)
 
-    def writeln(self, arg: Optional[str] = None):
+    def writeln(self, arg: str | None = None):
         """
         Original test runner uses custom decorator with `writeln` method,
         we have to implemented as well to keep compatible interface.
@@ -93,9 +95,10 @@ class CatchedStream():
         self._buffer.write('\n')
 
         try:
-            if hasattr(self.stream, 'writeln'):
-                self.stream.writeln(arg)
-            else:
+            writeln_func = getattr(self.stream, 'writeln', None)
+            if callable(writeln_func):
+                writeln_func(arg)
+            elif arg is not None:
                 self.stream.write(arg)
                 self.stream.write('\n')
         except Exception:
@@ -106,25 +109,32 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
     """
     Test result class produced by the BRunhilda test runner.
     """
+
     _renderers = None
     EMBEDDED_IMAGES = False  #: controls embeding images as base64
 
+    @override
     def __init__(
         self,
-        stream: TextIO,
+        stream: Any,
         descriptions: bool,
         verbosity: int,
         name='',
         dut='',
         extra_data_path='./extra',
-        user_data: Optional[Dict[str, Any]] = None
+        user_data: dict[str, Any] | None = None,
+        *,
+        durations: int | None = None,
     ):
-        super().__init__(stream, descriptions, verbosity)
-        self._errors_strings: List[str] = []
+        if sys.version_info >= (3, 12):
+            super().__init__(stream, descriptions, verbosity, durations=durations)
+        else:
+            super().__init__(stream, descriptions, verbosity)
+        self._errors_strings: list[str] = []
         self.stream_buffer = io.StringIO()
-        self.stream = CatchedStream(stream, self.stream_buffer)
-        self._tests: List[Dict[str, Any]] = []
-        self._issues: Dict[str, Any] = {}
+        setattr(self, 'stream', CatchedStream(stream, self.stream_buffer))
+        self._tests: list[dict[str, Any]] = []
+        self._issues: dict[str, Any] = {}
         self._requirements = set()
         self._extra_data_path = extra_data_path
         self._last_result: Result = NOT_EXECUTED
@@ -138,12 +148,12 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             'hostname': socket.gethostname(),
             'name': self._name,
         }
-        self._ddt_counter: Dict[str, Any] = {'last_uuid': '', 'index': 1}
-        self._test_metadata: Dict[str, Any] = {}
+        self._ddt_counter: dict[str, Any] = {'last_uuid': '', 'index': 1}
+        self._test_metadata: dict[str, Any] = {}
         self._clean()
 
     @property
-    def env_info(self) -> Dict[str, str]:
+    def env_info(self) -> dict[str, str]:
         return self._env_info
 
     @property
@@ -155,7 +165,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         return self._name
 
     @property
-    def user_data(self) -> Dict[str, str]:
+    def user_data(self) -> dict[str, Any] | None:
         return self._user_data
 
     @property
@@ -197,13 +207,13 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         :param test_id: id of the test
         """
         try:
-            extra = self._process_extra_data(test.extra, test_id)
-            del test.extra
-            test.extra = extra
+            extra = self._process_extra_data(cast(Any, test).extra, test_id)
+            del cast(Any, test).extra
+            cast(Any, test).extra = extra
         except Exception:
-            test.extra = []
+            cast(Any, test).extra = []
 
-    def _process_extra_data(self, extra: List, test_id: str) -> List[Dict[str, Any]]:
+    def _process_extra_data(self, extra: list, test_id: str) -> list[dict[str, Any]]:
         """
         Goes through the extra data list, renderers images to base64 or stores them to the filesystem.
 
@@ -220,7 +230,8 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 processed_extras.append({'type': 'text', 'value': ex})
             elif img is not None:
                 if self.EMBEDDED_IMAGES:
-                    processed_extras.append({'type': img[1], 'value': base64.b64encode(img[0]).decode()})
+                    img_bytes = img[0] if isinstance(img[0], bytes) else img[0].tobytes()
+                    processed_extras.append({'type': img[1], 'value': base64.b64encode(img_bytes).decode()})
                 else:
                     path = self._store_img(test_id, img[0])
                     path = path.replace('\\', '/')
@@ -241,7 +252,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         return '.'.join(chunk for chunk in test_id.split('.') if chunk != test.__module__)
 
     @classmethod
-    def _render_img(cls, img, fmt='jpg', height=612) -> Optional[Tuple[Union[bytes, 'numpy.ndarray'], str]]:
+    def _render_img(cls, img, fmt='jpg', height=612) -> tuple[bytes | numpy.ndarray, str] | None:
         """
         Tries to create renderers for OpenCV, PIL and PyPlot images.
 
@@ -254,8 +265,8 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             cls._renderers = []
             # Try to create OpenCV image renderer
             try:
-                import cv2
-                import numpy
+                import cv2  # noqa: PLC0415  # ty: ignore[unresolved-import]
+                import numpy  # noqa: PLC0415
 
                 def render_opencv(img, fmt='jpg'):
                     if not isinstance(img, numpy.ndarray):
@@ -266,7 +277,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                         img = cv2.resize(img.copy(), (width, height), interpolation=cv2.INTER_CUBIC)
 
                     # Remove alpha channel if present and target output is jpeg
-                    if len(img.shape) == 3 and img.shape[2] == 4 and fmt in ('jpeg', 'jpg'):
+                    if len(img.shape) == 3 and img.shape[2] == 4 and fmt in ('jpeg', 'jpg'):  # noqa: PLR2004
                         img = img[:, :, :3]
 
                     retval, buf = cv2.imencode(f'.{fmt}', img)
@@ -288,11 +299,11 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                         return None
 
                     output = BytesIO()
-                    width, height = img.size
+                    img_width, img_height = img.size
 
-                    if height > height:
-                        width = int(width * (height / height))
-                        img = img.resize((width, height))
+                    if img_height > height:
+                        new_width = int(img_width * (height / img_height))
+                        img = img.resize((new_width, height))
 
                     # if format is jpeg, convert to RGB to remove transparency
                     if fmt in ('jpeg', 'jpg'):
@@ -314,7 +325,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
 
             # Try to create PyPlot image renderer
             try:
-                from io import BytesIO
+                from io import BytesIO  # noqa: PLC0415
 
                 def render_pyplot(img, fmt='png'):
                     if not callable(getattr(img, 'savefig', None)):
@@ -340,7 +351,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
 
         return None
 
-    def _store_img(self, filename: str, image: Union[bytes, 'numpy.ndarray']) -> str:
+    def _store_img(self, filename: str, image: bytes | numpy.ndarray) -> str:
         """
         Stores image into extra data folder as an jpeg file
 
@@ -365,7 +376,9 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 num += 1
                 save_path = os.path.join(self._extra_data_path, f'{filename}-{num:03}.jpg')
 
-            im = Image.open(BytesIO(image))
+            img_bytes = image if isinstance(image, bytes) else image.tobytes()
+
+            im = Image.open(BytesIO(img_bytes))
             im.save(save_path, format='jpeg')
         except Exception:
             save_path = ''
@@ -380,10 +393,12 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
 
         return self._ddt_counter['index']
 
+    @override
     def startTestRun(self):
         self._clean()
         super().startTestRun()
 
+    @override
     def stopTestRun(self):
         super().stopTestRun()
         self.run_finish_timestamp = datetime.datetime.now()
@@ -391,6 +406,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         self._env_info['timestamp_finish'] = self.run_finish_timestamp
         self._env_info['execution_time'] = self.total_execution_time
 
+    @override
     def startTest(self, test: unittest.TestCase):
         """
         This method is called before execution of the given test.
@@ -415,14 +431,14 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'expected_failures': 0,
                 'unexpected_successes': 0,
                 'justified': 0,
-                'result': NOT_EXECUTED
+                'result': NOT_EXECUTED,
             }
             self.num_suites += 1
             self.suite_execution_time = 0
 
         self.test_start_time = time.perf_counter()
         self._errors_strings = []
-        self.subtests: List[Dict[str, Any]] = []
+        self.subtests: list[dict[str, Any]] = []
         self.skip_reason = ''
         self._last_result = PASSED
         # Hold reference to the stdout and stderr streams,
@@ -433,9 +449,9 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         self.stream_buffer = io.StringIO()
         sys.stderr = CatchedStream(sys.stderr, self.stream_buffer)
         sys.stdout = CatchedStream(sys.stdout, self.stream_buffer)
-        self.stream._buffer = self.stream_buffer
-        test.extra = []
-        test.steps = []
+        setattr(self.stream, '_buffer', self.stream_buffer)
+        cast(Any, test).extra = []
+        cast(Any, test).steps = []
 
         # Test metadata
         tags = parse_tags(test._testMethodDoc)
@@ -457,7 +473,8 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
 
         super().startTest(test)
 
-    def stopTest(self, test: unittest.TestCase):
+    @override
+    def stopTest(self, test: unittest.TestCase):  # noqa: PLR0912
         """
         This method is called after execution of the given test
 
@@ -515,12 +532,12 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'name': test._testMethodName,
                 'time': test_time,
                 'description': parse_description(test._testMethodDoc),
-                'steps': parse_steps(test.steps, test._testMethodDoc),
+                'steps': parse_steps(cast(Any, test).steps, test._testMethodDoc),
                 'tags': test_tags,
                 'result': self._last_result,
                 'output': output,
                 'errors': self._errors_strings,
-                'extra': test.extra
+                'extra': cast(Any, test).extra,
             }
         )
 
@@ -543,10 +560,21 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 self._summary.levels[level]['execution'][execution] += 1
 
         self._record(
-            testcase_name, test_id, uuid, test.steps, test._testMethodDoc, self._last_result, self.skip_reason,
-            self.subtests, test_time, output, self._errors_strings, test.extra
+            testcase_name=testcase_name,
+            test_id=test_id,
+            uuid=uuid,
+            test_steps=cast(Any, test).steps,
+            description=test._testMethodDoc,
+            result=self._last_result,
+            comment=self.skip_reason,
+            subtests=self.subtests,
+            duration=test_time,
+            output=output,
+            error_strings=self._errors_strings,
+            extra=cast(Any, test).extra,
         )
 
+    @override
     def addSuccess(self, test: unittest.TestCase):
         """
         This method is called after successfull end of the test method.
@@ -555,6 +583,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         """
         super().addSuccess(test)
 
+    @override
     def addError(self, test: unittest.TestCase, err):
         """
         This method is called when error occurs.
@@ -570,7 +599,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                     img = self._render_img(ex)
 
                     if img is not None:
-                        test.extra.append(ex)
+                        cast(Any, test).extra.append(ex)
 
             test_id = self._test_metadata['test_id']
             self._process_test_extra(test, test_id)
@@ -581,20 +610,21 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                     'test_uuid': self._test_metadata['uuid'],
                     'sub-test': None,
                     'result': ERRORED,
-                    'message': self._exc_info_to_string(err, test),
-                    'extra': test.extra,
+                    'message': self._format_exc_info(err, test),
+                    'extra': cast(Any, test).extra,
                     'bug-id': '',
                     'comment': '',
                     'justified': '',
-                    'tags': self._test_metadata['tags']
+                    'tags': self._test_metadata['tags'],
                 }
             )
         except AttributeError:
             pass
         finally:
-            self._errors_strings.append(self._exc_info_to_string(err, test))
+            self._errors_strings.append(self._format_exc_info(err, test))
             self._last_result = ERRORED
 
+    @override
     def addFailure(self, test: unittest.TestCase, err):
         """
         This method is called upon assertion failure.
@@ -606,7 +636,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
 
         if err is not None:
             for ex in err[1].args:
-                test.extra.append(ex)
+                cast(Any, test).extra.append(ex)
 
         test_id = self._test_metadata['test_id']
         self._process_test_extra(test, test_id)
@@ -617,17 +647,18 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'test_uuid': self._test_metadata['uuid'],
                 'sub-test': None,
                 'result': FAILED,
-                'message': self._exc_info_to_string(err, test),
-                'extra': test.extra,
+                'message': self._format_exc_info(err, test),
+                'extra': cast(Any, test).extra,
                 'bug-id': '',
                 'comment': '',
                 'justified': '',
-                'tags': self._test_metadata['tags']
+                'tags': self._test_metadata['tags'],
             }
         )
-        self._errors_strings.append(self._exc_info_to_string(err, test))
+        self._errors_strings.append(self._format_exc_info(err, test))
         self._last_result = FAILED
 
+    @override
     def addSubTest(self, test: unittest.TestCase, subtest: unittest.TestCase, err):
         """
         This method is called after sub-test is done.
@@ -637,10 +668,10 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         :param err: test error
         """
         if not hasattr(subtest, 'extra'):
-            subtest.extra = []
+            cast(Any, subtest).extra = []
 
         if err is not None:
-            subtest.extra += list(err[1].args)
+            cast(Any, subtest).extra += list(err[1].args)
 
         test_id = self._test_metadata['test_id']
         test_uuid = self._test_metadata['uuid']
@@ -654,16 +685,16 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'num': num,
                 'subtest_id': subtest_id,
                 'subtest_uuid': subtest_uuid,
-                'name': str(dict(subtest.params)),
+                'name': str(dict(cast(Any, subtest).params)),
                 'result': PASSED,
-                'extra': subtest.extra,
-                'parameters': dict(subtest.params),
+                'extra': cast(Any, subtest).extra,
+                'parameters': dict(cast(Any, subtest).params),
             }
         )
 
         # `err` contains info about errors and failures, if `None`, sub-test passed
         if err is not None:
-            err_str = self._exc_info_to_string(err, test)
+            err_str = self._format_exc_info(err, test)
             self.subtests[-1]['error'] = err_str
             # Append error to list of errors, first line is the subtest name with black background.
             self._errors_strings.append(f'{colorama.Back.BLACK}{subtest}{colorama.Back.RESET}\n{err_str}')
@@ -687,18 +718,19 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'sub-test': subtest_id,
                 'num': num,
                 'message': err_str,
-                'extra': subtest.extra,
+                'extra': cast(Any, subtest).extra,
                 'result': subtest_result,
                 'bug-id': '',
                 'comment': '',
                 'justified': '',
-                'tags': self._test_metadata['tags']
+                'tags': self._test_metadata['tags'],
             }
 
             self._issues['errors' if subtest_result == ERRORED else 'failures'].append(issue)
 
         super().addSubTest(test, subtest, err)
 
+    @override
     def addSkip(self, test: unittest.TestCase, reason: str):
         """
         This method is called after skip of the test.
@@ -709,23 +741,24 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         super().addSkip(test, reason)
         # When sub test is skipped, this method is called as well, so only way how to
         # detect skipped sub tests is to check the test class.
-        if isinstance(test, unittest.case._SubTest):
+        if test.__class__.__name__ == '_SubTest':
             subtest_id = test.id().split('.', 1)[1]
             self.subtests.append(
                 {
                     'num': 1 + len(self.subtests),
                     'subtest_id': subtest_id,
-                    'subtest_uuid': f"{self._test_metadata['uuid'] + test.id().split(' ', 1)[1].replace(' ', '')}",
-                    'name': str(dict(test.params)),
+                    'subtest_uuid': f'{self._test_metadata["uuid"] + test.id().split(" ", 1)[1].replace(" ", "")}',
+                    'name': str(dict(cast(Any, test).params)),
                     'result': SKIPPED,
                     'reason': reason,
-                    'parameters': dict(test.params),
+                    'parameters': dict(cast(Any, test).params),
                 }
             )
         else:
             self.skip_reason = reason
             self._last_result = SKIPPED
 
+    @override
     def addExpectedFailure(self, test: unittest.TestCase, err):
         """
         This method is called when test marked with @expectedFailure decorator fails.
@@ -734,9 +767,10 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         :param err: test error
         """
         super().addExpectedFailure(test, err)
-        self._errors_strings.append(self._exc_info_to_string(err, test))
+        self._errors_strings.append(self._format_exc_info(err, test))
         self._last_result = EXPECTED_FAILURE
 
+    @override
     def addUnexpectedSuccess(self, test: unittest.TestCase):
         """
         This method is called when test marked with @expectedFailure decorator succeeds.
@@ -746,20 +780,21 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         super().addUnexpectedSuccess(test)
         self._last_result = UNEXPECTED_SUCCESS
 
-    def _record(
+    def _record(  # noqa: PLR0913
         self,
+        *,
         testcase_name: str,
         test_id: str,
         uuid: str,
-        test_steps: List[Dict[str, Any]],
+        test_steps: list[dict[str, Any]],
         description: str,
         result: Result,
         comment='',
-        subtests: List[Dict[str, Any]] = [],
+        subtests: list[dict[str, Any]] = [],
         duration: float = 0.0,
         output: str = '',
-        error_strings: List[str] = [],
-        extra: Any = None
+        error_strings: list[str] = [],
+        extra: Any = None,
     ):
         """
         Adds executed test to the trace record
@@ -797,9 +832,15 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'duration': duration,
                 'output': output,
                 'errors': error_strings,
-                'extra': extra
+                'extra': extra,
             }
         )
+
+    def _format_exc_info(self, err, test: unittest.TestCase) -> str:
+        exc_func = getattr(self, '_exc_info_to_string', None)
+        if callable(exc_func):
+            return exc_func(err, test)
+        return str(err[1] if err else '')
 
     def _write_file(self, filename: str, content: str):
         """
@@ -828,14 +869,14 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         if filename.lower().endswith(('yaml', 'yml')):
             yaml.add_representer(str, yaml_str_presenter)
             serialized = yaml.dump(content)
-        elif filename.lower().endswith(('json')):
+        elif filename.lower().endswith('json'):
             serialized = json.dumps(content, default=str, sort_keys=True, indent=4)
         else:
             raise ValueError(f'Invalid filename {filename}, only JSON and YAML files are supported.')
 
         self._write_file(filename, serialized)
 
-    def _issues_relative_to(self, base_path: str) -> Dict[str, Any]:
+    def _issues_relative_to(self, base_path: str) -> dict[str, Any]:
         """
         Modifies paths in the issues to be relative to the given filename
 
@@ -862,7 +903,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             'date-time': self.run_start_timestamp,
             'level': self._name,
             'dut': self._dut,
-            'brunhilda-version': brunhilda_version
+            'brunhilda-version': brunhilda_version,
         }
 
         issues = self._issues_relative_to(filename)
@@ -882,27 +923,26 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                     'name': test_case['name'],
                     'description': test_case['description'],
                     'time': test_case['time'],
-                    'id': test_case['id']
+                    'id': test_case['id'],
                 }
             )
 
         tests_output = {
             'tests': self._tests,
-            'run':
-                {
-                    'user-data': self._user_data,
-                    'date-time': self.run_start_timestamp,
-                    'level': self._name,
-                    'dut': self._dut,
-                    'env-info': self._env_info,
-                    'brunhilda-version': brunhilda_version
-                },
-            'test-cases': test_cases
+            'run': {
+                'user-data': self._user_data,
+                'date-time': self.run_start_timestamp,
+                'level': self._name,
+                'dut': self._dut,
+                'env-info': self._env_info,
+                'brunhilda-version': brunhilda_version,
+            },
+            'test-cases': test_cases,
         }
 
         self._serialize(tests_output, filename)
 
-    def print(self, output_formater: Output, filename: str):
+    def print(self, output_formater: Any, filename: str):
         """
         Prints test results with the given result output.
 

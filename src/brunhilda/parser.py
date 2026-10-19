@@ -1,8 +1,10 @@
+from __future__ import annotations
+
 import re
-from typing import Any, Dict, List
+from typing import Any
 
 
-def parse_tags(description: str) -> Dict[str, str]:
+def parse_tags(description: str) -> dict[str, list[str] | str]:
     """
     Extracts tags from the test description.
 
@@ -14,10 +16,10 @@ def parse_tags(description: str) -> Dict[str, str]:
 
     if description and isinstance(description, str):
         for line in description.splitlines():
-            line = line.strip()
+            line_stripped = line.strip()
 
-            if line.startswith('@'):
-                pair = line.split(' ')
+            if line_stripped.startswith('@'):
+                pair = line_stripped.split(' ')
                 tag = pair[0]
                 tag = tag.strip('@').strip(':').lower()
 
@@ -33,7 +35,7 @@ def parse_tags(description: str) -> Dict[str, str]:
     return tags
 
 
-def parse_requirements(description: str) -> List[str]:
+def parse_requirements(description: str) -> list[str]:
     """
     Extracts requirements from the test description.
 
@@ -58,7 +60,7 @@ def parse_requirements(description: str) -> List[str]:
     return specs
 
 
-def parse_steps(test_steps: List[Dict[str, Any]], description: str) -> List[Dict[str, Any]]:
+def parse_steps(test_steps: list[dict[str, Any]], description: str) -> list[dict[str, Any]]:  # noqa: PLR0912
     """
     Extracts test description without tags from the docstring.
 
@@ -81,12 +83,11 @@ def parse_steps(test_steps: List[Dict[str, Any]], description: str) -> List[Dict
                 steps_active = False
             elif steps_active:
                 # check if line stars with "1) >" (or other number)
-                if reg_step_description.match(line):
+                if match_desc := reg_step_description.match(line):
                     if step:
                         steps.append(step)
 
                     step = {'number': 0, 'description': '', 'expectation': ''}
-                    match_desc = reg_step_description.match(line)
                     step['number'] = int(match_desc.group('num'))
                     dynamic_spaces = ' ' * len(match_desc.group(0))
                     step['description'] = reg_step_description.sub(dynamic_spaces, line)
@@ -99,17 +100,16 @@ def parse_steps(test_steps: List[Dict[str, Any]], description: str) -> List[Dict
                 elif step is None:
                     ...
                 # check if line stars with "  >"
-                elif reg_step_expectation.match(line):
+                elif match_exp := reg_step_expectation.match(line):
                     step_description_active = False
-                    match_exp = reg_step_expectation.match(line)
                     dynamic_spaces = ' ' * len(match_exp.group(0))
                     step['expectation'] = reg_step_expectation.sub(dynamic_spaces, line)
                 # if still in description, append to description
                 elif step_description_active:
-                    step['description'] += '\n' + line
+                    step['description'] = str(step['description']) + '\n' + line
                 # otherwise append to expectation
                 elif step:
-                    step['expectation'] += '\n' + line
+                    step['expectation'] = str(step['expectation']) + '\n' + line
     if step:
         steps.append(step)
 
@@ -123,13 +123,16 @@ def parse_steps(test_steps: List[Dict[str, Any]], description: str) -> List[Dict
     return steps
 
 
-def parse_description(description: str) -> str:
+def parse_description(description: str | None) -> str:
     """
     Extracts test description without tags from the docstring.
 
     :param description: test description (docstring)
     :return: description text stripped of tags and step blocks
     """
+    if not description:
+        return ''
+
     lines = []
     block_active = False
 

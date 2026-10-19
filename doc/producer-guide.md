@@ -210,10 +210,14 @@ def test_example(self):
     tested_class = User()
 
     tested_class.user_permission = 3
-    self.steps.append({'number': 1,
-                       'obtained':  f'tested_class.user_permission = {tested_class.user_permission}',
-                       'comment': 'Some test execution comment',
-                       'result': 'PASSED' if tested_class.user_permission == 4 else 'FAILED'})
+    self.steps.append(
+        {
+            'number': 1,
+            'obtained': f'tested_class.user_permission = {tested_class.user_permission}',
+            'comment': 'Some test execution comment',
+            'result': 'PASSED' if tested_class.user_permission == 4 else 'FAILED',
+        }
+    )
 
     tested_class.tm_user_permission = 20
     self.steps.append({'number': 2})
@@ -447,12 +451,14 @@ import sys
 import brunhilda
 
 # create the test runner
-runner = brunhilda.BRunhilda(user_data={'version': '1.0.0'},
-                             verbosity=3,
-                             stream=sys.stdout,
-                             name='system',
-                             dut='PC1',
-                             extra_data_output="dev/extra")
+runner = brunhilda.BRunhilda(
+    user_data={'version': '1.0.0'},
+    verbosity=3,
+    stream=sys.stdout,
+    name='system',
+    dut='PC1',
+    extra_data_output='dev/extra',
+)
 
 # create the test loader
 loader = brunhilda.BRunhildaTestLoader()
@@ -542,8 +548,9 @@ Reporter instance **doesn't allow** to create reports with just part of the test
 > 10. print index.
 
 ```python
-reporter = brunhilda.reporter.Reporter(user_data={'version': '1.1.2', 'reporter': 'Marry Poppins'},
-                                       user_stories=[doorstop.Item])
+reporter = brunhilda.reporter.Reporter(
+    user_data={'version': '1.1.2', 'reporter': 'Marry Poppins'}, user_stories=[doorstop.Item]
+)
 reporter.load_tests('tests_run_1.yaml', 'test_run_1_report.html')
 reporter.load_tests('tests_run_2.yaml', 'test_run_2_report.html')
 reporter.load_issues('issues_run_1.yaml')
@@ -693,15 +700,19 @@ Custom policy can be used instead of defined ones. Conditions:
 ``` Python
 import brunhilda
 
+
 def my_policy(results: List[str]) -> str:
     if 'FAILED' in results:
         return 'FAILED'
     return 'PASSED'
 
+
 reporter = brunhilda.reporter.Reporter()
 # load tests, load issues, etc.
 reporter.print_feature_summary('dev/features_custom_policy.html', evaluation_policy=my_policy)
-reporter.print_feature_summary('dev/features_threshold_policy.html', evaluation_policy=brunhilda.CoveragePolicy.THRESHOLD)
+reporter.print_feature_summary(
+    'dev/features_threshold_policy.html', evaluation_policy=brunhilda.CoveragePolicy.THRESHOLD
+)
 reporter.print_feature_summary('dev/features_default_policy.html')  # STRICT policy will be used
 ```
 
@@ -751,7 +762,7 @@ To change color palette, the constant need to be **updated** in report preamble.
 Setting the preamble:
 
 ```py
-reporter.print_test_summary('tests.html', preamble="preamble.html")
+reporter.print_test_summary('tests.html', preamble='preamble.html')
 ```
 
 ### Doorstop Requirements

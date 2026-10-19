@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import datetime
 import os
 import urllib.parse
@@ -27,15 +29,15 @@ class Output:
     `rel_path`, `quote`) into the template context.
     """
 
-    def load_template(self, template: str) -> jinja2.Template:
+    def load_template(self, template_filename: str) -> jinja2.Template:
         """
         Loads a Jinja2 template from the templates directory.
 
-        :param template: filename of the template
+        :param template_filename: filename of the template
         :return: Jinja2 Template object
         """
         template_dir = os.path.join(os.path.dirname(__file__), '..', 'templates')
-        template_path = os.path.join(template_dir, template)
+        template_path = os.path.join(template_dir, template_filename)
 
         with open(template_path, encoding='utf-8') as f:
             template_str = f.read()

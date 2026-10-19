@@ -1,4 +1,4 @@
-from typing import Dict, Optional
+from __future__ import annotations
 
 from .html_output import HtmlOutput
 
@@ -16,9 +16,9 @@ class HtmlIssueListOutput(HtmlOutput):
     def print(
         self,
         name: str,
-        issues: Dict,
-        test_plan_paths: Optional[Dict[str, str]] = None,
-        user_data: Dict[str, str] = None
+        issues: dict,
+        test_plan_paths: dict[str, str] | None = None,
+        user_data: dict[str, str] | None = None,
     ) -> str:
         """
         Prints issue list
@@ -36,6 +36,6 @@ class HtmlIssueListOutput(HtmlOutput):
             user_data=user_data,
             test_plan_paths=test_plan_paths,
             document_path=self.path,
-            brunhilda_version=brunhilda_version
+            brunhilda_version=brunhilda_version,
         )
         return rendered

@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -61,7 +61,6 @@ def test_iter_suite_nested():
 
 
 class TestBRunhildaLoader:
-
     @pytest.fixture
     def loader(self):
         return BRunhildaTestLoader()

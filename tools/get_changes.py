@@ -1,6 +1,6 @@
-'''
+"""
 Loads changes from the changelog for the given version.
-'''
+"""
 
 import sys
 
@@ -9,7 +9,7 @@ version = sys.argv[2].lower().strip().strip('v')
 output = ''
 in_block = False
 
-with open(changelog, encoding='utf-8', mode='r') as f:
+with open(changelog, encoding='utf-8') as f:
     while line := f.readline():
         if line.startswith('## '):
             in_block = version in line

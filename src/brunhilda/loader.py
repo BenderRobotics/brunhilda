@@ -1,6 +1,7 @@
+from __future__ import annotations
+
 import unittest
 from pathlib import Path
-from typing import Optional, Union
 
 from .parser import parse_tags
 from .tag_filter import eval_tags
@@ -14,20 +15,18 @@ def iter_suite(suite: unittest.TestSuite):
     """
     for test in suite:
         if isinstance(test, unittest.TestSuite):
-            for t in iter_suite(test):
-                yield t
+            yield from iter_suite(test)
         else:
             yield test
 
 
 class BRunhildaTestLoader:
-
     def discover(
         self,
-        start_dir: Union[str, Path],
+        start_dir: str | Path,
         pattern='test*.py',
-        top_level_dir: Optional[Union[str, Path]] = None,
-        tag_filter: Optional[str] = None
+        top_level_dir: str | Path | None = None,
+        tag_filter: str | None = None,
     ) -> unittest.TestSuite:
         """Find and return all test modules from the specified start
         directory, recursing into subdirectories to find them and return all
@@ -65,14 +64,13 @@ class BRunhildaTestLoader:
         patterns = pattern.split(',')
         tests = unittest.TestSuite()
 
-        for pattern in patterns:
+        for single_pattern in patterns:
             suite = unittest.defaultTestLoader.discover(
-                str(start_dir), pattern.strip(),
-                str(top_level_dir) if top_level_dir else None
+                str(start_dir), single_pattern.strip(), str(top_level_dir) if top_level_dir else None
             )
 
             for test in iter_suite(suite):
-                if test.__class__ == unittest.loader._FailedTest:
+                if test.__class__.__name__ == '_FailedTest':
                     tests.addTest(test)
                     continue
 

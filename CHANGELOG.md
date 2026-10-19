@@ -5,6 +5,7 @@
 ### 🪄 Added
 
 - Add support for `@test-id` tag index placeholder (`#`) for DDT tests (refs [#14387](https://redmine.benderrobotics.com/issues/14387))
+- Integrate type check to CI using `ty`, use `ruff` as a pre-commit linter (refs [#14864](https://redmine.benderrobotics.com/issues/14864))
 
 ### 🐛 Fixed
 
@@ -14,6 +15,8 @@
 - Use new unique identifier based on `@test-id` tag (refs [#14387](https://redmine.benderrobotics.com/issues/14387))
 
 ### 🗑️ Removed
+
+- Remove unused brunhilda.exception module (refs [#14864](https://redmine.benderrobotics.com/issues/14864))
 
 ## 2.9.3 (2026-10-15)
 

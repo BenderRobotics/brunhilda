@@ -1,4 +1,4 @@
-from typing import List, Tuple, Union
+from __future__ import annotations
 
 from .html_output import HtmlOutput
 
@@ -16,7 +16,7 @@ class HtmlIndexOutput(HtmlOutput):
     other generated artifacts (like test reports, feature summaries, etc.).
     """
 
-    def print(self, name: str, outputs: List[Tuple]) -> str:
+    def print(self, name: str, outputs: list[tuple]) -> str:
         """
         Prints index with all outputs
 

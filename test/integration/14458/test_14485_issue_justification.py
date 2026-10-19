@@ -10,9 +10,9 @@ def customize_issues(issues_file: Path) -> None:
         data = json.load(f)
         data['failures'][0]['justified'] = 'yes'
         data['failures'][0]['bug-id'] = 'SDHW-052'
-        data['failures'][0][
-            'comment'
-        ] = 'The possibility to connect to the SmartDevice device from external network is enabled on stag environment.'
+        data['failures'][0]['comment'] = (
+            'The possibility to connect to the SmartDevice device from external network is enabled on stag environment.'
+        )
         f.seek(0)
         json.dump(data, f, indent=4)
         f.truncate()
@@ -32,9 +32,10 @@ def test_issue_in_issues_list_is_justified(generated_reports: dict[str, Beautifu
 
     justified_test_columns = [td.get_text(strip=True) for td in justified_test_row.find_all('td')]
 
-    assert justified_test_columns[
-        -1
-    ] == 'The possibility to connect to the SmartDevice device from external network is enabled on stag environment.'
+    assert (
+        justified_test_columns[-1]
+        == 'The possibility to connect to the SmartDevice device from external network is enabled on stag environment.'
+    )
     assert justified_test_columns[-2] == 'yes'
     assert justified_test_columns[-3] == 'SDHW-052'
 
@@ -71,9 +72,10 @@ def test_test_summary_tables(generated_reports: dict[str, BeautifulSoup]):
 
     assert main_table_test_row_cols[4].get_text(strip=True) == 'JUSTIFIED'
     assert main_table_test_row_cols[6].get_text(strip=True) == 'SDHW-052'
-    assert main_table_test_row_cols[7].get_text(
-        strip=True
-    ) == 'The possibility to connect to the SmartDevice device from external network is enabled on stag environment.'
+    assert (
+        main_table_test_row_cols[7].get_text(strip=True)
+        == 'The possibility to connect to the SmartDevice device from external network is enabled on stag environment.'
+    )
 
 
 def test_test_case_justification_in_features_summary(generated_reports: dict[str, BeautifulSoup]):

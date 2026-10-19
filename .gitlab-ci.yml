@@ -17,7 +17,7 @@ variables:
     key: ${CI_JOB_NAME}-${PYTHON_VERSION}
     paths:
       - .cache/pip
-      - .mypy_cache
+      - .ty_cache
       - venv/
   before_script:
     - pip install virtualenv
@@ -31,6 +31,27 @@ pre-commit:
   tags: [docker]
   script:
     - pre-commit run --all-files --show-diff-on-failure
+
+ty:
+  stage: 🦄 quality
+  image: python:$PYTHON_VERSION
+  tags: [docker]
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+  cache:
+    key: ${CI_JOB_NAME}-${PYTHON_VERSION}
+    paths:
+      - .cache/pip
+      - .ty_cache
+      - venv/
+  before_script:
+    - pip install virtualenv
+    - virtualenv venv
+    - source venv/bin/activate
+    - pip install -e .\[dev] --index-url https://pypi.benderrobotics.com:443/simple/
+  script:
+    - ty check --python-version $PYTHON_VERSION
 
 test-unit:
   stage: 🕵️ test

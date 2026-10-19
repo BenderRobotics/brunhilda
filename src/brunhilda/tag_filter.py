@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import operator
 import re
-from typing import Callable, Dict, Sequence
+from typing import Callable, Mapping, Sequence
 
 
 def _num_compare(tag_values: Sequence[str], expression: str, operator: Callable) -> bool:
@@ -94,7 +96,7 @@ def le(tag_values: Sequence[str], value: str) -> bool:
     return _num_compare(tag_values, value, operator.le)
 
 
-def eval_condition(condition: str, tags: Dict[str, Sequence[str]]) -> bool:
+def eval_condition(condition: str, tags: Mapping[str, Sequence[str]]) -> bool:
     """
     Evaluates logical operators in the condition.
 
@@ -102,7 +104,7 @@ def eval_condition(condition: str, tags: Dict[str, Sequence[str]]) -> bool:
     :param tags: dictionary of tags
     :return: True if the condition is satisfied with the given tag.
     """
-    OPERATORS = {
+    operators = {
         '==': equal,
         '!=': not_equal,
         '=~': contains,
@@ -120,7 +122,7 @@ def eval_condition(condition: str, tags: Dict[str, Sequence[str]]) -> bool:
     elif condition.startswith('!'):
         return condition.strip('!') not in tags
     else:
-        for op, func in OPERATORS.items():
+        for op, func in operators.items():
             if op in condition:
                 tag, value = condition.split(op)
                 tag = tag.strip()
@@ -134,7 +136,7 @@ def eval_condition(condition: str, tags: Dict[str, Sequence[str]]) -> bool:
         raise ValueError(f'Invalid operator in condition "{condition}".')
 
 
-def eval_and(condition: str, tags: Dict[str, Sequence[str]]) -> bool:
+def eval_and(condition: str, tags: Mapping[str, Sequence[str]]) -> bool:
     """
     Evaluates AND logical operation in the condition.
 
@@ -151,7 +153,7 @@ def eval_and(condition: str, tags: Dict[str, Sequence[str]]) -> bool:
     return result
 
 
-def eval_or(condition: str, tags: Dict[str, Sequence[str]]) -> bool:
+def eval_or(condition: str, tags: Mapping[str, Sequence[str]]) -> bool:
     """
     Evaluates OR logical operation in the condition.
 
@@ -168,7 +170,7 @@ def eval_or(condition: str, tags: Dict[str, Sequence[str]]) -> bool:
     return result
 
 
-def eval_tags(condition: str, tags: Dict[str, Sequence[str]]) -> bool:
+def eval_tags(condition: str, tags: Mapping[str, Sequence[str]]) -> bool:
     """
     Checks if given tags matches the set tag_filter
 

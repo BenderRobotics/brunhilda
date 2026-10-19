@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 from copy import deepcopy
-from typing import Callable, Dict, List, Optional, Union
+from typing import Callable
 
 from ..data import RequirementsResultSummary, Summary
 from ..policies import CoveragePolicy, evaluate_result
@@ -16,16 +18,17 @@ class HtmlReqSummaryOutput(HtmlOutput):
     Generates an HTML report summarizing requirements.
     """
 
-    def print(
+    def print(  # noqa: PLR0912, PLR0913
         self,
+        *,
         name: str,
-        testsuite: Dict,
-        requirements: List[str],
+        testsuite: dict,
+        requirements: list[tuple[str, str | None]],
         summary: Summary,
-        issue_list_path: Optional[str] = None,
-        test_plan_paths: Optional[Dict[str, str]] = None,
-        user_data: Dict[str, str] = None,
-        evaluation_policy: Union[CoveragePolicy, Callable[[List[str]], str]] = CoveragePolicy.STRICT
+        issue_list_path: str | None = None,
+        test_plan_paths: dict[str, str] | None = None,
+        user_data: dict[str, str] | None = None,
+        evaluation_policy: CoveragePolicy | Callable[[list[str]], str] = CoveragePolicy.STRICT,
     ) -> str:
         """
         Prints requirements summary to HTML document.
@@ -40,7 +43,6 @@ class HtmlReqSummaryOutput(HtmlOutput):
         :return: HTML string
         """
         entries = []
-        count = 0
         requirements_results = RequirementsResultSummary()
 
         for requirement, data in requirements:
@@ -65,8 +67,8 @@ class HtmlReqSummaryOutput(HtmlOutput):
 
                         levels[level].append(deepcopy(test))
 
-            for level in levels:
-                for test in levels[level]:
+            for _, tests in levels.items():
+                for test in tests:
                     test['coverage_ratio'] = (100 / count) if (count > 0) else 0
 
             if data is not None:
@@ -91,7 +93,7 @@ class HtmlReqSummaryOutput(HtmlOutput):
                     'count': count,
                     'pass_ratio': (passed / count) * 100 if (count != 0) else 0,
                     'out_of_scope': data,
-                    'result': requirement_result
+                    'result': requirement_result,
                 }
             )
 
@@ -106,6 +108,6 @@ class HtmlReqSummaryOutput(HtmlOutput):
             user_data=user_data,
             brunhilda_version=brunhilda_version,
             requirements_results=requirements_results,
-            only_summary_functions=True
+            only_summary_functions=True,
         )
         return rendered

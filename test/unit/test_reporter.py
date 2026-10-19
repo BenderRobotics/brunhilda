@@ -1,6 +1,6 @@
 import json
 from datetime import datetime
-from unittest.mock import MagicMock, call, mock_open, patch
+from unittest.mock import call, mock_open, patch
 
 import pytest
 
@@ -29,9 +29,9 @@ def test_init_defaults(reporter):
 def test_load_json(reporter):
     """Test that _load correctly handles JSON files."""
     mock_content = {'key': 'value'}
-    with patch('builtins.open', mock_open(read_data='data'), create=True), \
-         patch('simplejson.load', return_value=mock_content) as mock_json:
-
+    with patch('builtins.open', mock_open(read_data='data'), create=True), patch(
+        'simplejson.load', return_value=mock_content
+    ) as mock_json:
         result = reporter._load('data.json')
         assert result == mock_content
         mock_json.assert_called_once()
@@ -40,9 +40,9 @@ def test_load_json(reporter):
 def test_load_yaml(reporter):
     """Test that _load correctly handles YAML files."""
     mock_content = {'key': 'value'}
-    with patch('builtins.open', mock_open(read_data='data'), create=True), \
-         patch('yaml.safe_load', return_value=mock_content) as mock_yaml:
-
+    with patch('builtins.open', mock_open(read_data='data'), create=True), patch(
+        'yaml.safe_load', return_value=mock_content
+    ) as mock_yaml:
         result = reporter._load('data.yaml')
         assert result == mock_content
         mock_yaml.assert_called_once()
@@ -98,12 +98,7 @@ def test_load_tests_multiple(reporter):
 def test_load_json_datetime_parsing(reporter):
     """Test that _load correctly parses datetime strings from JSON into datetime objects."""
     mock_json_content = json.dumps(
-        {
-            'env_info': {
-                'timestamp_start': '2026-05-27 09:53:02.787515'
-            },
-            'normal_text': 'This is just a normal string'
-        }
+        {'env_info': {'timestamp_start': '2026-05-27 09:53:02.787515'}, 'normal_text': 'This is just a normal string'}
     )
 
     with patch('builtins.open', mock_open(read_data=mock_json_content)):
@@ -146,7 +141,6 @@ def test_load_issues_single_path(reporter):
     mock_data = {'failures': [], 'errors': []}
 
     with patch.object(reporter, '_load', return_value=mock_data) as mock_load:
-
         reporter.load_issues(path)
 
         mock_load.assert_called_once_with(path)
@@ -159,31 +153,16 @@ def test_load_issues_multiple_paths(reporter):
     """Test loading multiple issues files input."""
     data1 = {
         'errors': [],
-        'failures': [{
-            'test': 'TestCase1.Test01',
-            'bug-id': 'issue1',
-            'comment': '',
-            'sub-test': None
-        }],
-        'run': {
-            'level': 'system'
-        }
+        'failures': [{'test': 'TestCase1.Test01', 'bug-id': 'issue1', 'comment': '', 'sub-test': None}],
+        'run': {'level': 'system'},
     }
     data2 = {
         'errors': [],
-        'failures': [{
-            'test': 'TestCase2.Test02',
-            'bug-id': 'issue2',
-            'comment': '',
-            'sub-test': None
-        }],
-        'run': {
-            'level': 'system'
-        }
+        'failures': [{'test': 'TestCase2.Test02', 'bug-id': 'issue2', 'comment': '', 'sub-test': None}],
+        'run': {'level': 'system'},
     }
 
     with patch.object(reporter, '_load', side_effect=[data1, data2]) as mock_load:
-
         reporter.load_issues('data/issues_part1.json', 'data/issues_part2.json')
 
         assert mock_load.call_count == 2
@@ -196,70 +175,27 @@ def test_load_issues_multiple_paths(reporter):
 def test_load_issues_newline_update(reporter):
     """Tests load issues part, where comments newlines are updated."""
     data = {
-        'errors':
-            [
-                {
-                    'test': 'TestCase1.test01',
-                    'comment': '',
-                    'sub-test': None
-                }, {
-                    'test': 'TestCase1.test02',
-                    'comment': '',
-                    'sub-test': None
-                }, {
-                    'test': 'TestCase1.test03',
-                    'comment': 'First\nSecond',
-                    'sub-test': None
-                }, {
-                    'test': 'TestCase1.test04',
-                    'comment': 'First\nSecond',
-                    'sub-test': None
-                }, {
-                    'test': 'TestCase1.test05',
-                    'comment': 'Normal comment',
-                    'sub-test': None
-                }, {
-                    'test': 'TestCase1.test06',
-                    'comment': 'Normal comment',
-                    'sub-test': None
-                }
-            ],
-        'failures':
-            [
-                {
-                    'test': 'TestCase1.test07',
-                    'comment': '',
-                    'sub-test': None
-                }, {
-                    'test': 'TestCase1.test08',
-                    'comment': '',
-                    'sub-test': None
-                }, {
-                    'test': 'TestCase1.test09',
-                    'comment': 'First\nSecond',
-                    'sub-test': None
-                }, {
-                    'test': 'TestCase1.test10',
-                    'comment': 'First\nSecond',
-                    'sub-test': None
-                }, {
-                    'test': 'TestCase1.test11',
-                    'comment': 'Normal comment',
-                    'sub-test': None
-                }, {
-                    'test': 'TestCase1.test12',
-                    'comment': 'Normal comment',
-                    'sub-test': None
-                }
-            ],
-        'run': {
-            'level': 'system'
-        }
+        'errors': [
+            {'test': 'TestCase1.test01', 'comment': '', 'sub-test': None},
+            {'test': 'TestCase1.test02', 'comment': '', 'sub-test': None},
+            {'test': 'TestCase1.test03', 'comment': 'First\nSecond', 'sub-test': None},
+            {'test': 'TestCase1.test04', 'comment': 'First\nSecond', 'sub-test': None},
+            {'test': 'TestCase1.test05', 'comment': 'Normal comment', 'sub-test': None},
+            {'test': 'TestCase1.test06', 'comment': 'Normal comment', 'sub-test': None},
+        ],
+        'failures': [
+            {'test': 'TestCase1.test07', 'comment': '', 'sub-test': None},
+            {'test': 'TestCase1.test08', 'comment': '', 'sub-test': None},
+            {'test': 'TestCase1.test09', 'comment': 'First\nSecond', 'sub-test': None},
+            {'test': 'TestCase1.test10', 'comment': 'First\nSecond', 'sub-test': None},
+            {'test': 'TestCase1.test11', 'comment': 'Normal comment', 'sub-test': None},
+            {'test': 'TestCase1.test12', 'comment': 'Normal comment', 'sub-test': None},
+        ],
+        'run': {'level': 'system'},
     }
     path = 'data/issues.json'
 
     with patch.object(reporter, '_load', return_value=data) as mock_load:
-
         reporter.load_issues(path)
 
         mock_load.assert_called_once_with(path)
@@ -267,77 +203,63 @@ def test_load_issues_newline_update(reporter):
         assert path in reporter._issues
 
         assert reporter._issues[path] == {
-            'errors':
-                [
-                    {
-                        'test': 'TestCase1.test01',
-                        'comment': '',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test01_system'
-                    }, {
-                        'test': 'TestCase1.test02',
-                        'comment': '',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test02_system'
-                    }, {
-                        'test': 'TestCase1.test03',
-                        'comment': 'First<br />Second',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test03_system'
-                    }, {
-                        'test': 'TestCase1.test04',
-                        'comment': 'First<br />Second',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test04_system'
-                    }, {
-                        'test': 'TestCase1.test05',
-                        'comment': 'Normal comment',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test05_system'
-                    }, {
-                        'test': 'TestCase1.test06',
-                        'comment': 'Normal comment',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test06_system'
-                    }
-                ],
-            'failures':
-                [
-                    {
-                        'test': 'TestCase1.test07',
-                        'comment': '',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test07_system'
-                    }, {
-                        'test': 'TestCase1.test08',
-                        'comment': '',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test08_system'
-                    }, {
-                        'test': 'TestCase1.test09',
-                        'comment': 'First<br />Second',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test09_system'
-                    }, {
-                        'test': 'TestCase1.test10',
-                        'comment': 'First<br />Second',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test10_system'
-                    }, {
-                        'test': 'TestCase1.test11',
-                        'comment': 'Normal comment',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test11_system'
-                    }, {
-                        'test': 'TestCase1.test12',
-                        'comment': 'Normal comment',
-                        'sub-test': None,
-                        'test_uuid': 'TestCase1.test12_system'
-                    }
-                ],
-            'run': {
-                'level': 'system'
-            }
+            'errors': [
+                {'test': 'TestCase1.test01', 'comment': '', 'sub-test': None, 'test_uuid': 'TestCase1.test01_system'},
+                {'test': 'TestCase1.test02', 'comment': '', 'sub-test': None, 'test_uuid': 'TestCase1.test02_system'},
+                {
+                    'test': 'TestCase1.test03',
+                    'comment': 'First<br />Second',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test03_system',
+                },
+                {
+                    'test': 'TestCase1.test04',
+                    'comment': 'First<br />Second',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test04_system',
+                },
+                {
+                    'test': 'TestCase1.test05',
+                    'comment': 'Normal comment',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test05_system',
+                },
+                {
+                    'test': 'TestCase1.test06',
+                    'comment': 'Normal comment',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test06_system',
+                },
+            ],
+            'failures': [
+                {'test': 'TestCase1.test07', 'comment': '', 'sub-test': None, 'test_uuid': 'TestCase1.test07_system'},
+                {'test': 'TestCase1.test08', 'comment': '', 'sub-test': None, 'test_uuid': 'TestCase1.test08_system'},
+                {
+                    'test': 'TestCase1.test09',
+                    'comment': 'First<br />Second',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test09_system',
+                },
+                {
+                    'test': 'TestCase1.test10',
+                    'comment': 'First<br />Second',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test10_system',
+                },
+                {
+                    'test': 'TestCase1.test11',
+                    'comment': 'Normal comment',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test11_system',
+                },
+                {
+                    'test': 'TestCase1.test12',
+                    'comment': 'Normal comment',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test12_system',
+                },
+            ],
+            'run': {'level': 'system'},
         }
 
 
@@ -346,124 +268,133 @@ def test_load_issues_newline_update(reporter):
 
 def _subtest_scenario_tests() -> dict:
     tests = {
-        'tests.json':
-            [
-                {
-                    'test_id': 'TestCase1.test_01_fail',
-                    'test_uuid': 't01',
-                    'level': 'system',
-                    'result': 'FAILED',
-                    'comment': '',
-                    'bug_id': [],
-                    'subtests': [],
-                    'tags': {}
-                }, {
-                    'test_id': 'TestCase1.test_02_subtest',
-                    'test_uuid': 't02',
-                    'level': 'system',
-                    'result': 'ERRORED',
-                    'comment': 'Some comment',
-                    'bug_id': [],
-                    'subtests':
-                        [
-                            {
-                                'subtest_id': "TestCase1.test_02_subtest (i=0, j=0, bc='9.1.2')",
-                                'subtest_uuid': "t02(i=0,j=0,bc='9.1.2')",
-                                'result': 'FAILED',
-                                'num': 1
-                            }, {
-                                'subtest_id': "TestCase1.test_02_subtest (i=1, j=2, bc='9.1.2')",
-                                'subtest_uuid': "t02(i=1,j=2,bc='9.1.2')",
-                                'result': 'PASSED',
-                                'num': 2
-                            }, {
-                                'subtest_id': "TestCase1.test_02_subtest (i=2, j=3, bc='9.1.2')",
-                                'subtest_uuid': "t02(i=2,j=3,bc='9.1.2')",
-                                'result': 'ERRORED',
-                                'num': 3
-                            }, {
-                                'subtest_id': "TestCase1.test_02_subtest (i=2, j=3, bc='9.1.2')",
-                                'subtest_uuid': "t02(i=2,j=3,bc='9.1.2')",
-                                'result': 'FAILED',
-                                'num': 4
-                            }
-                        ],
-                    'tags': {}
-                }, {
-                    'test_id': 'TestCase1.test_03_error',
-                    'test_uuid': 't03',
-                    'level': 'system',
-                    'result': 'ERRORED',
-                    'comment': '',
-                    'bug_id': [],
-                    'subtests': [],
-                    'tags': {}
-                }, {
-                    'test_id': 'TestCase1.test_04_subtest',
-                    'test_uuid': 't04',
-                    'level': 'system',
-                    'result': 'ERRORED',
-                    'comment': 'Some comment',
-                    'bug_id': [],
-                    'subtests':
-                        [
-                            {
-                                'subtest_id': "TestCase1.test_04_subtest (i=0, j=0, bc='9.1.2')",
-                                'subtest_uuid': "t04(i=0,j=0,bc='9.1.2')",
-                                'result': 'FAILED',
-                                'num': 1
-                            }, {
-                                'subtest_id': "TestCase1.test_04_subtest (i=1, j=2, bc='9.1.2')",
-                                'subtest_uuid': "t04(i=1,j=2,bc='9.1.2')",
-                                'result': 'PASSED',
-                                'num': 2
-                            }, {
-                                'subtest_id': "TestCase1.test_04_subtest (i=2, j=3, bc='9.1.2')",
-                                'subtest_uuid': "t04(i=2,j=3,bc='9.1.2')",
-                                'result': 'ERRORED',
-                                'num': 3
-                            }, {
-                                'subtest_id': "TestCase1.test_04_subtest (i=2, j=3, bc='9.1.2')",
-                                'subtest_uuid': "t04(i=2,j=3,bc='9.1.2')",
-                                'result': 'FAILED',
-                                'num': 4
-                            }
-                        ],
-                    'tags': {}
-                }, {
-                    'test_id': 'TestCase1.test_05',
-                    'test_uuid': 't05',
-                    'level': 'system',
-                    'result': 'Failed',
-                    'comment': 'Some comment',
-                    'bug_id': [],
-                    'subtests':
-                        [
-                            {
-                                'subtest_id': "TestCase1.test_05 (i=0, j=0, bc='9.1.2')",
-                                'subtest_uuid': "t05(i=0,j=0,bc='9.1.2')",
-                                'result': 'PASSED',
-                                'num': 1
-                            }, {
-                                'subtest_id': "TestCase1.test_05 (i=1, j=2, bc='9.1.2')",
-                                'subtest_uuid': "t05(i=1,j=2,bc='9.1.2')",
-                                'result': 'PASSED',
-                                'num': 2
-                            }, {
-                                'subtest_id': "TestCase1.test_05 (i=2, j=3, bc='9.1.2')",
-                                'subtest_uuid': "t05(i=2,j=3,bc='9.1.2')",
-                                'result': 'PASSED',
-                                'num': 3
-                            }, {
-                                'subtest_id': "TestCase1.test_05 (i=2, j=3, bc='9.1.2')",
-                                'subtest_uuid': "t05(i=2,j=3,bc='9.1.2')",
-                                'result': 'FAILED',
-                                'num': 4
-                            }
-                        ],
-                    'tags': {}
-                }
-            ]
+        'tests.json': [
+            {
+                'test_id': 'TestCase1.test_01_fail',
+                'test_uuid': 't01',
+                'level': 'system',
+                'result': 'FAILED',
+                'comment': '',
+                'bug_id': [],
+                'subtests': [],
+                'tags': {},
+            },
+            {
+                'test_id': 'TestCase1.test_02_subtest',
+                'test_uuid': 't02',
+                'level': 'system',
+                'result': 'ERRORED',
+                'comment': 'Some comment',
+                'bug_id': [],
+                'subtests': [
+                    {
+                        'subtest_id': "TestCase1.test_02_subtest (i=0, j=0, bc='9.1.2')",
+                        'subtest_uuid': "t02(i=0,j=0,bc='9.1.2')",
+                        'result': 'FAILED',
+                        'num': 1,
+                    },
+                    {
+                        'subtest_id': "TestCase1.test_02_subtest (i=1, j=2, bc='9.1.2')",
+                        'subtest_uuid': "t02(i=1,j=2,bc='9.1.2')",
+                        'result': 'PASSED',
+                        'num': 2,
+                    },
+                    {
+                        'subtest_id': "TestCase1.test_02_subtest (i=2, j=3, bc='9.1.2')",
+                        'subtest_uuid': "t02(i=2,j=3,bc='9.1.2')",
+                        'result': 'ERRORED',
+                        'num': 3,
+                    },
+                    {
+                        'subtest_id': "TestCase1.test_02_subtest (i=2, j=3, bc='9.1.2')",
+                        'subtest_uuid': "t02(i=2,j=3,bc='9.1.2')",
+                        'result': 'FAILED',
+                        'num': 4,
+                    },
+                ],
+                'tags': {},
+            },
+            {
+                'test_id': 'TestCase1.test_03_error',
+                'test_uuid': 't03',
+                'level': 'system',
+                'result': 'ERRORED',
+                'comment': '',
+                'bug_id': [],
+                'subtests': [],
+                'tags': {},
+            },
+            {
+                'test_id': 'TestCase1.test_04_subtest',
+                'test_uuid': 't04',
+                'level': 'system',
+                'result': 'ERRORED',
+                'comment': 'Some comment',
+                'bug_id': [],
+                'subtests': [
+                    {
+                        'subtest_id': "TestCase1.test_04_subtest (i=0, j=0, bc='9.1.2')",
+                        'subtest_uuid': "t04(i=0,j=0,bc='9.1.2')",
+                        'result': 'FAILED',
+                        'num': 1,
+                    },
+                    {
+                        'subtest_id': "TestCase1.test_04_subtest (i=1, j=2, bc='9.1.2')",
+                        'subtest_uuid': "t04(i=1,j=2,bc='9.1.2')",
+                        'result': 'PASSED',
+                        'num': 2,
+                    },
+                    {
+                        'subtest_id': "TestCase1.test_04_subtest (i=2, j=3, bc='9.1.2')",
+                        'subtest_uuid': "t04(i=2,j=3,bc='9.1.2')",
+                        'result': 'ERRORED',
+                        'num': 3,
+                    },
+                    {
+                        'subtest_id': "TestCase1.test_04_subtest (i=2, j=3, bc='9.1.2')",
+                        'subtest_uuid': "t04(i=2,j=3,bc='9.1.2')",
+                        'result': 'FAILED',
+                        'num': 4,
+                    },
+                ],
+                'tags': {},
+            },
+            {
+                'test_id': 'TestCase1.test_05',
+                'test_uuid': 't05',
+                'level': 'system',
+                'result': 'Failed',
+                'comment': 'Some comment',
+                'bug_id': [],
+                'subtests': [
+                    {
+                        'subtest_id': "TestCase1.test_05 (i=0, j=0, bc='9.1.2')",
+                        'subtest_uuid': "t05(i=0,j=0,bc='9.1.2')",
+                        'result': 'PASSED',
+                        'num': 1,
+                    },
+                    {
+                        'subtest_id': "TestCase1.test_05 (i=1, j=2, bc='9.1.2')",
+                        'subtest_uuid': "t05(i=1,j=2,bc='9.1.2')",
+                        'result': 'PASSED',
+                        'num': 2,
+                    },
+                    {
+                        'subtest_id': "TestCase1.test_05 (i=2, j=3, bc='9.1.2')",
+                        'subtest_uuid': "t05(i=2,j=3,bc='9.1.2')",
+                        'result': 'PASSED',
+                        'num': 3,
+                    },
+                    {
+                        'subtest_id': "TestCase1.test_05 (i=2, j=3, bc='9.1.2')",
+                        'subtest_uuid': "t05(i=2,j=3,bc='9.1.2')",
+                        'result': 'FAILED',
+                        'num': 4,
+                    },
+                ],
+                'tags': {},
+            },
+        ]
     }
 
     return tests
@@ -471,125 +402,120 @@ def _subtest_scenario_tests() -> dict:
 
 def _subtest_scenario_issues(with_num: bool) -> dict:
     issues = {
-        'issues.json':
-            {
-                'run': {
-                    'level': 'system',
-                    'dut': 'MMI2'
+        'issues.json': {
+            'run': {'level': 'system', 'dut': 'MMI2'},
+            'errors': [
+                {
+                    'test': 'TestCase1.test_02_subtest',
+                    'test_uuid': 't02',
+                    'sub-test': "TestCase1.test_02_subtest (i=2, j=3, bc='9.1.2')",
+                    'subtest_uuid': "t02(i=2,j=3,bc='9.1.2')",
+                    'result': 'ERRORED',
+                    'justified': '',
+                    'comment': '',
+                    'bug-id': '',
+                    'extra': [],
                 },
-                'errors':
-                    [
-                        {
-                            'test': 'TestCase1.test_02_subtest',
-                            'test_uuid': 't02',
-                            'sub-test': "TestCase1.test_02_subtest (i=2, j=3, bc='9.1.2')",
-                            'subtest_uuid': "t02(i=2,j=3,bc='9.1.2')",
-                            'result': 'ERRORED',
-                            'justified': '',
-                            'comment': '',
-                            'bug-id': '',
-                            'extra': []
-                        }, {
-                            'test': 'TestCase1.test_04_subtest',
-                            'test_uuid': 't04',
-                            'sub-test': "TestCase1.test_04_subtest (i=2, j=3, bc='9.1.2')",
-                            'subtest_uuid': "t04(i=2,j=3,bc='9.1.2')",
-                            'result': 'ERRORED',
-                            'justified': 'yes',
-                            'comment': '',
-                            'bug-id': '',
-                            'extra': []
-                        }
-                    ],
-                'failures':
-                    [
-                        {
-                            'test': 'TestCase1.test_01_fail',
-                            'test_uuid': 't01',
-                            'sub-test': None,
-                            'result': 'FAILED',
-                            'justified': 'yes',
-                            'comment': 'Known HW error',
-                            'bug-id': '123',
-                            'extra': []
-                        },
-                        {
-                            'test': 'TestCase1.test_02_subtest',
-                            'test_uuid': 't02',
-                            'sub-test': "TestCase1.test_02_subtest (i=0, j=0, bc='9.1.2')",
-                            'subtest_uuid': "t02(i=0,j=0,bc='9.1.2')",
-                            'result': 'FAILED',
-                            'justified': 'YES',
-                            'comment': 'Subtest fail',
-                            'bug-id': '456',
-                            'extra': []
-                        },
-                        {
-                            'test': 'TestCase1.test_02_subtest',
-                            'test_uuid': 't02',
-                            'sub-test': "TestCase1.test_02_subtest (i=2, j=3, bc='9.1.2')",
-                            'subtest_uuid': "t02(i=2,j=3,bc='9.1.2')",
-                            'result': 'FAILED',
-                            'justified': 'YES',
-                            'comment': '',
-                            'bug-id': '321',
-                            'extra': []
-                        },
-                        {
-                            'test': 'TestCase1.test_03_error',
-                            'test_uuid': 't03',
-                            'sub-test': None,
-                            'result': 'ERRORED',
-                            'justified': '',
-                            'comment': 'New error',
-                            'bug-id': '',
-                            'extra': []
-                        },
-                        {
-                            'test': 'TestCase1.test_04_subtest',
-                            'test_uuid': 't04',
-                            'sub-test': "TestCase1.test_04_subtest (i=0, j=0, bc='9.1.2')",
-                            'subtest_uuid': "t04(i=0,j=0,bc='9.1.2')",
-                            'result': 'FAILED',
-                            'justified': '',
-                            'comment': '',
-                            'bug-id': '',
-                            'extra': []
-                        },
-                        {
-                            'test': 'TestCase1.test_04_subtest',
-                            'test_uuid': 't04',
-                            'sub-test': "TestCase1.test_04_subtest (i=2, j=3, bc='9.1.2')",
-                            'subtest_uuid': "t04(i=2,j=3,bc='9.1.2')",
-                            'result': 'FAILED',
-                            'justified': '',
-                            'comment': '',
-                            'bug-id': '',
-                            'extra': []
-                        },
-                        {
-                            'test': 'TestCase1.test_05',
-                            'test_uuid': 't05',
-                            'sub-test': "TestCase1.test_05_subtest (i=2, j=3, bc='9.1.2')",
-                            'subtest_uuid': "t05(i=2,j=3,bc='9.1.2')",
-                            'result': 'FAILED',
-                            'justified': 'yes',
-                            'comment': '',
-                            'bug-id': '',
-                            'extra': []
-                        },
-                        {
-                            'test': 'TestCase1.test_05',
-                            'test_uuid': 't05',
-                            'sub-test': None,
-                            'result': 'FAILED',
-                            'justified': 'yes',
-                            'comment': '',
-                            'bug-id': '',
-                            'extra': []
-                        },
-                    ]
-            }
+                {
+                    'test': 'TestCase1.test_04_subtest',
+                    'test_uuid': 't04',
+                    'sub-test': "TestCase1.test_04_subtest (i=2, j=3, bc='9.1.2')",
+                    'subtest_uuid': "t04(i=2,j=3,bc='9.1.2')",
+                    'result': 'ERRORED',
+                    'justified': 'yes',
+                    'comment': '',
+                    'bug-id': '',
+                    'extra': [],
+                },
+            ],
+            'failures': [
+                {
+                    'test': 'TestCase1.test_01_fail',
+                    'test_uuid': 't01',
+                    'sub-test': None,
+                    'result': 'FAILED',
+                    'justified': 'yes',
+                    'comment': 'Known HW error',
+                    'bug-id': '123',
+                    'extra': [],
+                },
+                {
+                    'test': 'TestCase1.test_02_subtest',
+                    'test_uuid': 't02',
+                    'sub-test': "TestCase1.test_02_subtest (i=0, j=0, bc='9.1.2')",
+                    'subtest_uuid': "t02(i=0,j=0,bc='9.1.2')",
+                    'result': 'FAILED',
+                    'justified': 'YES',
+                    'comment': 'Subtest fail',
+                    'bug-id': '456',
+                    'extra': [],
+                },
+                {
+                    'test': 'TestCase1.test_02_subtest',
+                    'test_uuid': 't02',
+                    'sub-test': "TestCase1.test_02_subtest (i=2, j=3, bc='9.1.2')",
+                    'subtest_uuid': "t02(i=2,j=3,bc='9.1.2')",
+                    'result': 'FAILED',
+                    'justified': 'YES',
+                    'comment': '',
+                    'bug-id': '321',
+                    'extra': [],
+                },
+                {
+                    'test': 'TestCase1.test_03_error',
+                    'test_uuid': 't03',
+                    'sub-test': None,
+                    'result': 'ERRORED',
+                    'justified': '',
+                    'comment': 'New error',
+                    'bug-id': '',
+                    'extra': [],
+                },
+                {
+                    'test': 'TestCase1.test_04_subtest',
+                    'test_uuid': 't04',
+                    'sub-test': "TestCase1.test_04_subtest (i=0, j=0, bc='9.1.2')",
+                    'subtest_uuid': "t04(i=0,j=0,bc='9.1.2')",
+                    'result': 'FAILED',
+                    'justified': '',
+                    'comment': '',
+                    'bug-id': '',
+                    'extra': [],
+                },
+                {
+                    'test': 'TestCase1.test_04_subtest',
+                    'test_uuid': 't04',
+                    'sub-test': "TestCase1.test_04_subtest (i=2, j=3, bc='9.1.2')",
+                    'subtest_uuid': "t04(i=2,j=3,bc='9.1.2')",
+                    'result': 'FAILED',
+                    'justified': '',
+                    'comment': '',
+                    'bug-id': '',
+                    'extra': [],
+                },
+                {
+                    'test': 'TestCase1.test_05',
+                    'test_uuid': 't05',
+                    'sub-test': "TestCase1.test_05_subtest (i=2, j=3, bc='9.1.2')",
+                    'subtest_uuid': "t05(i=2,j=3,bc='9.1.2')",
+                    'result': 'FAILED',
+                    'justified': 'yes',
+                    'comment': '',
+                    'bug-id': '',
+                    'extra': [],
+                },
+                {
+                    'test': 'TestCase1.test_05',
+                    'test_uuid': 't05',
+                    'sub-test': None,
+                    'result': 'FAILED',
+                    'justified': 'yes',
+                    'comment': '',
+                    'bug-id': '',
+                    'extra': [],
+                },
+            ],
+        }
     }
 
     nums = [3, 3, 1, 4, 1, 4, 4]
@@ -610,82 +536,73 @@ def test_justify_tests(reporter, with_num):
     reporter.justify_tests()
 
     tests = reporter._tests['tests.json']
-    test_A = tests[0]
-    test_B = tests[1]
-    test_C = tests[2]
-    test_D = tests[3]
-    test_E = tests[4]
+    test_a = tests[0]
+    test_b = tests[1]
+    test_c = tests[2]
+    test_d = tests[3]
+    test_e = tests[4]
 
-    assert test_A['result'] == 'JUSTIFIED'
-    assert 'Known HW error' in test_A['issues_details'][0]['comment']
-    assert '123' in test_A['issues_details'][0]['bug_id']
+    assert test_a['result'] == 'JUSTIFIED'
+    assert 'Known HW error' in test_a['issues_details'][0]['comment']
+    assert '123' in test_a['issues_details'][0]['bug_id']
 
-    assert test_B['subtests'][0]['result'] == 'JUSTIFIED'
-    assert test_B['subtests'][1]['result'] == 'PASSED'
-    assert test_B['subtests'][2]['result'] == 'ERRORED'
-    assert test_B['subtests'][3]['result'] == 'JUSTIFIED'
-    assert test_B['result'] == 'ERRORED'
-    assert 'Some comment' in test_B['test_comment']
-    assert 'Subtest fail' in test_B['issues_details'][1]['comment']
-    assert 'comment' not in test_B['issues_details'][2]
-    assert '456' in test_B['issues_details'][1]['bug_id']
+    assert test_b['subtests'][0]['result'] == 'JUSTIFIED'
+    assert test_b['subtests'][1]['result'] == 'PASSED'
+    assert test_b['subtests'][2]['result'] == 'ERRORED'
+    assert test_b['subtests'][3]['result'] == 'JUSTIFIED'
+    assert test_b['result'] == 'ERRORED'
+    assert 'Some comment' in test_b['test_comment']
+    assert 'Subtest fail' in test_b['issues_details'][1]['comment']
+    assert 'comment' not in test_b['issues_details'][2]
+    assert '456' in test_b['issues_details'][1]['bug_id']
 
-    assert test_C['result'] == 'ERRORED'
-    assert 'New error' in test_C['issues_details'][0]['comment']
+    assert test_c['result'] == 'ERRORED'
+    assert 'New error' in test_c['issues_details'][0]['comment']
 
     # Check test result reevaluation after subtets justification
-    assert test_D['result'] == 'FAILED'
+    assert test_d['result'] == 'FAILED'
 
-    assert test_E['result'] == 'JUSTIFIED'
+    assert test_e['result'] == 'JUSTIFIED'
 
 
 def test_justify_tests_generates_bug_html(reporter):
     """Test that justify_tests generates bug_html_link alongside bug_id."""
     reporter._bug_trackers = [
-        {
-            'url': 'https://redmine.company.com/issues/%BUGID%',
-            'log_regex': '#(\\d+)',
-            'log_link_regex': None
-        }
+        {'url': 'https://redmine.company.com/issues/%BUGID%', 'log_regex': '#(\\d+)', 'log_link_regex': None}
     ]
 
     reporter._tests = {
-        'tests.json':
-            [
-                {
-                    'test_id': 'TestCase1.test_01',
-                    'test_uuid': 't01',
-                    'level': 'system',
-                    'result': 'FAILED',
-                    'comment': '',
-                    'bug_id': [],
-                    'subtests': [],
-                    'tags': {}
-                }
-            ]
+        'tests.json': [
+            {
+                'test_id': 'TestCase1.test_01',
+                'test_uuid': 't01',
+                'level': 'system',
+                'result': 'FAILED',
+                'comment': '',
+                'bug_id': [],
+                'subtests': [],
+                'tags': {},
+            }
+        ]
     }
 
     reporter._issues = {
-        'issues.json':
-            {
-                'run': {
-                    'level': 'system'
-                },
-                'errors': [],
-                'failures':
-                    [
-                        {
-                            'test': 'TestCase1.test_01',
-                            'test_uuid': 't01',
-                            'sub-test': None,
-                            'result': 'FAILED',
-                            'justified': 'yes',
-                            'comment': 'Known issue',
-                            'bug-id': '#123',
-                            'extra': []
-                        }
-                    ]
-            }
+        'issues.json': {
+            'run': {'level': 'system'},
+            'errors': [],
+            'failures': [
+                {
+                    'test': 'TestCase1.test_01',
+                    'test_uuid': 't01',
+                    'sub-test': None,
+                    'result': 'FAILED',
+                    'justified': 'yes',
+                    'comment': 'Known issue',
+                    'bug-id': '#123',
+                    'extra': [],
+                }
+            ],
+        }
     }
 
     reporter.justify_tests()
@@ -739,8 +656,7 @@ def test_load_bugtraq_with_projects(reporter):
 
 def test_load_bugtraq_missing_mandatory(reporter):
     """Test that sections missing mandatory fields (like logregex) are skipped."""
-    mock_ini_content = ('[bugtraq "broken"]\n'
-                        'url = https://jira.company.com/browse/%BUGID%\n')
+    mock_ini_content = '[bugtraq "broken"]\nurl = https://jira.company.com/browse/%BUGID%\n'
 
     with patch('builtins.open', mock_open(read_data=mock_ini_content), create=True):
         reporter.load_bugtraq('.bugtraq')
@@ -786,11 +702,7 @@ def test_apply_bugtraq_no_trackers(reporter):
 def test_apply_bugtraq_with_capturing_groups(reporter):
     """Test configuration using capturing groups."""
     reporter._bug_trackers = [
-        {
-            'url': 'https://redmine.company.com/issues/%BUGID%',
-            'log_regex': '#(\\d+)',
-            'log_link_regex': None
-        }
+        {'url': 'https://redmine.company.com/issues/%BUGID%', 'log_regex': '#(\\d+)', 'log_link_regex': None}
     ]
 
     result = reporter._apply_bugtraq('Fixed #12345 in code')
@@ -804,7 +716,7 @@ def test_apply_bugtraq_with_project_macro(reporter):
         {
             'url': 'https://company.atlassian.net/browse/%BUGID%',
             'log_regex': '(?:A4MMI4|A4MMI)-\\d+',
-            'log_link_regex': None
+            'log_link_regex': None,
         }
     ]
 
@@ -816,15 +728,14 @@ def test_apply_bugtraq_with_project_macro(reporter):
 def test_apply_bugtraq_with_log_link_regex(reporter):
     """Test that log_link_regex isolates the text (e.g. #12345) and log_regex extracts the ID (12345)."""
     reporter._bug_trackers = [
-        {
-            'url': 'https://redmine.company.com/issues/%BUGID%',
-            'log_regex': '\\d+',
-            'log_link_regex': '#\\d+'
-        }
+        {'url': 'https://redmine.company.com/issues/%BUGID%', 'log_regex': '\\d+', 'log_link_regex': '#\\d+'}
     ]
 
     input_text = 'Fixes #12345 and ignores normal number 456'
 
-    expected_html = 'Fixes <a href="https://redmine.company.com/issues/12345" target="_blank">#12345</a> and ignores normal number 456'
+    expected_html = (
+        'Fixes <a href="https://redmine.company.com/issues/12345" '
+        'target="_blank">#12345</a> and ignores normal number 456'
+    )
 
     assert reporter._apply_bugtraq(input_text) == expected_html

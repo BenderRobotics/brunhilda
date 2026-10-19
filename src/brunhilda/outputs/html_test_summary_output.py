@@ -1,5 +1,6 @@
+from __future__ import annotations
+
 from copy import deepcopy
-from typing import Dict, List, Optional
 
 from ..data import Summary
 from .html_output import HtmlOutput
@@ -15,14 +16,15 @@ class HtmlTestSummaryOutput(HtmlOutput):
     Generates an HTML report summarizing all executed tests from a test run.
     """
 
-    def print(
+    def print(  # noqa: PLR0913
         self,
+        *,
         name: str,
-        testsuite: Dict,
+        testsuite: dict,
         summary: Summary,
-        issue_list_path: Optional[str] = None,
-        test_plan_paths: Optional[Dict[str, str]] = None,
-        user_data: Dict[str, str] = None
+        issue_list_path: str | None = None,
+        test_plan_paths: dict[str, str] | None = None,
+        user_data: dict[str, str] | None = None,
     ) -> str:
         """
         Prints test summary to HTML document.
@@ -67,6 +69,6 @@ class HtmlTestSummaryOutput(HtmlOutput):
             user_data=user_data,
             brunhilda_version=brunhilda_version,
             suite_graph=any(test['result'] == 'NOT-EXECUTED' for test in entries),
-            subtests_results=subtests_results
+            subtests_results=subtests_results,
         )
         return rendered

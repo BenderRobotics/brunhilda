@@ -39,7 +39,6 @@ def result_instance(mock_dependencies):
 def dummy_test_case():
 
     class DummyTest(unittest.TestCase):
-
         def test_dummy(self):
             """Dummy docstring"""
             pass
@@ -64,7 +63,6 @@ def test_yaml_str_presenter():
 
 
 class TestCatchedStream:
-
     def test_write_dual(self):
         stream = io.StringIO()
         buffer = io.StringIO()
@@ -105,7 +103,7 @@ class TestCatchedStream:
 
     @pytest.mark.skipif(
         sys.version_info >= (3, 11),
-        reason="Since Python 3.11 the object class has own __getstate__ and AttributeError isn't raised."
+        reason="Since Python 3.11 the object class has own __getstate__ and AttributeError isn't raised.",
     )
     def test_getattr_forbidden(self):
         stream = io.StringIO()
@@ -120,7 +118,6 @@ class TestCatchedStream:
 
 
 class TestBRunhildaTestResult:
-
     def test_init(self, result_instance):
         assert result_instance.name == 'TestRun'
         assert result_instance.dut == 'Device1'
@@ -128,13 +125,11 @@ class TestBRunhildaTestResult:
         assert isinstance(result_instance.stream, CatchedStream)
 
     def test_start_stop_test(self, result_instance, dummy_test_case):
-        with patch('sys.stdout', new=io.StringIO()) as fake_out:
+        with patch('sys.stdout', new=io.StringIO()):
             result_instance.startTest(dummy_test_case)
             assert isinstance(sys.stdout, CatchedStream)
             assert hasattr(dummy_test_case, 'extra')
             assert hasattr(dummy_test_case, 'steps')
-
-            time_start = result_instance.test_start_time
 
             result_instance.stopTest(dummy_test_case)
             assert sys.stdout is not isinstance(sys.stdout, CatchedStream)
@@ -156,7 +151,7 @@ class TestBRunhildaTestResult:
         result_instance.startTest(dummy_test_case)
 
         try:
-            assert 1 == 2, 'Error'
+            raise AssertionError('Error')
         except AssertionError:
             err = sys.exc_info()
             result_instance.addFailure(dummy_test_case, err)

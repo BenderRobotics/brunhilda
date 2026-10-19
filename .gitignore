@@ -73,3 +73,6 @@ dev/*.xml
 dev/extra/*.jpg
 dev/calculator_example/*.yaml
 dev/calculator_example/*.html
+
+# astral tools
+*.lock

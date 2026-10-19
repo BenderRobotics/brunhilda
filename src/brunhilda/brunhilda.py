@@ -1,10 +1,12 @@
+from __future__ import annotations
+
 import sys
 import unittest
 from pathlib import Path
-from typing import Dict, Union
-from unittest import TextTestResult
 from unittest.case import TestCase
 from unittest.suite import TestSuite
+
+from typing_extensions import override
 
 from .loader import iter_suite
 from .outputs.html_result_output import HtmlResultOutput
@@ -20,8 +22,10 @@ class BRunhilda(unittest.TextTestRunner):
     It prints out the names of tests as they are run, errors as they
     occur, and a summary of the results at the end of the test run.
     """
+
     suite_run_end_separator = ' END OF SUITE RUN '.center(70, '~')
 
+    @override
     def __init__(
         self,
         stream=sys.stderr,
@@ -33,15 +37,15 @@ class BRunhilda(unittest.TextTestRunner):
         name='',
         dut='',
         extra_data_output='extra',
-        user_data=None
-    ):
+        user_data: dict[str, str] | None = None,
+    ):  # ty: ignore[invalid-method-override]
         super().__init__(
             stream=stream,
             descriptions=descriptions,
             verbosity=verbosity,
             failfast=failfast,
             buffer=buffer,
-            warnings=warnings
+            warnings=warnings,
         )
         self._name = name
         self._dut = dut
@@ -57,14 +61,15 @@ class BRunhilda(unittest.TextTestRunner):
         return self._dut
 
     @property
-    def user_data(self) -> Dict[str, str]:
+    def user_data(self) -> dict[str, str] | None:
         return self._user_data
 
     @property
     def extra_data_output(self) -> str:
         return self._extra_data_output
 
-    def run(self, test: Union[TestSuite, TestCase]) -> BRunhildaTestResult:
+    @override
+    def run(self, test: TestSuite | TestCase) -> BRunhildaTestResult:
         """
         Run the given test case or test suite.
 
@@ -72,7 +77,7 @@ class BRunhilda(unittest.TextTestRunner):
         :return: test result
         """
         result = super().run(test)
-        self._print_detailed_stats(result)
+        self._print_detailed_stats(result)  # ty: ignore[invalid-argument-type]
         return result  # type: ignore
 
     def dryrun(self, suite: TestSuite) -> BRunhildaTestResult:
@@ -131,17 +136,18 @@ class BRunhilda(unittest.TextTestRunner):
 
         self.stream.writeln()
         self.stream.writeln('Tests stats:')
-        for result, counter in infos_tests.items():
-            self.stream.writeln(f'  {result}: {counter}')
+        for res, counter in infos_tests.items():
+            self.stream.writeln(f'  {res}: {counter}')
 
         self.stream.writeln()
         self.stream.writeln('Subtests stats:')
-        for result, counter in infos_subtests.items():
-            self.stream.writeln(f'  {result}: {counter}')
+        for res, counter in infos_subtests.items():
+            self.stream.writeln(f'  {res}: {counter}')
 
         self.stream.writeln(self.suite_run_end_separator)
         self.stream.writeln()
 
+    @override
     def _makeResult(self) -> BRunhildaTestResult:
         """
         Overridden method for creating test result.
@@ -155,10 +161,10 @@ class BRunhilda(unittest.TextTestRunner):
             self._name,
             self._dut,
             extra_data_path=self._extra_data_output,
-            user_data=self._user_data
+            user_data=self._user_data,
         )
 
-    def save_html_report(self, result: BRunhildaTestResult, output_path: Union[str, Path]):
+    def save_html_report(self, result: BRunhildaTestResult, output_path: str | Path):
         """
         Prints the HTML report of the result.
 
@@ -170,7 +176,7 @@ class BRunhilda(unittest.TextTestRunner):
         except Exception as ex:
             print(ex)
 
-    def save_junit_report(self, result: BRunhildaTestResult, output_path: Union[str, Path]):
+    def save_junit_report(self, result: BRunhildaTestResult, output_path: str | Path):
         """
         Prints the jUnit report of the result.
 
@@ -182,7 +188,7 @@ class BRunhilda(unittest.TextTestRunner):
         except Exception as ex:
             print(ex)
 
-    def save_issues(self, result: BRunhildaTestResult, output_path: Union[str, Path]):
+    def save_issues(self, result: BRunhildaTestResult, output_path: str | Path):
         """
         Serializes issues from the result.
 
@@ -194,7 +200,7 @@ class BRunhilda(unittest.TextTestRunner):
         except Exception as ex:
             print(ex)
 
-    def save_tests(self, result: BRunhildaTestResult, output_path: Union[str, Path]):
+    def save_tests(self, result: BRunhildaTestResult, output_path: str | Path):
         """
         Serializes executed tests from the result.
 

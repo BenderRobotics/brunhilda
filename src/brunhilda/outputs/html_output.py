@@ -1,8 +1,12 @@
-from typing import Sequence, Union
+from __future__ import annotations
+
+from os import PathLike
+from typing import Sequence
 
 import colorama
 from docutils.core import publish_parts
 
+from ..constants import CSI
 from .output import Output
 
 
@@ -17,7 +21,7 @@ class HtmlOutput(Output):
     - Converting ANSI terminal color codes into HTML `<span>` elements with corresponding classes.
     """
 
-    def __init__(self, preamble: Union[Sequence[str], str, None] = None, path='output.html'):
+    def __init__(self, preamble: Sequence[str | PathLike[str]] | PathLike[str] | str | None = None, path='output.html'):
         """
         :param preamble: path or multiple paths to file(s) to include as a preamble
         :param path: output path where to create the HTML output
@@ -26,10 +30,9 @@ class HtmlOutput(Output):
         self.path = path
 
         if preamble:
-            if not isinstance(preamble, (list, tuple, set)):
-                preamble = [preamble]
+            preambles = [preamble] if isinstance(preamble, (str, PathLike)) else preamble
 
-            for p in preamble:
+            for p in preambles:
                 with open(p, encoding='utf-8') as f:
                     self._include_preamble += f.read()
 
@@ -50,7 +53,7 @@ class HtmlOutput(Output):
             lines = [line[indent:] for line in lines]  # cut out leading spaces
             description = '\n'.join(lines)  # join to string again
             description = description.replace('–', '-')  # TODO - use &ndash to be correct
-            description = description.replace(' *.', ' \*.')
+            description = description.replace(' *.', r' \*.')
             return publish_parts(description, writer_name='html')['html_body']  # convert from RST to HTML
 
     def _format_logging(self, text: str) -> str:
@@ -70,10 +73,10 @@ class HtmlOutput(Output):
 
         lines = text.split('\n')
         for i in range(len(lines)):
-            for f in formatting:
+            for level, f in formatting.items():
                 # Currently only by te occurrence of the keyword in the string, is there a better way?
-                if f in lines[i]:
-                    lines[i] = f'{formatting[f]}{lines[i]}</span>'
+                if level in lines[i]:
+                    lines[i] = f'{f}{lines[i]}</span>'
         return '\n'.join(lines)
 
     def _format_terminal(self, text: str) -> str:
@@ -105,7 +108,6 @@ class HtmlOutput(Output):
             colorama.Style.NORMAL: '<span class="style style--normal">',
         }
 
-        CSI = '\033['  # this is start of the ASCII escape sequences
         start = 0
         opened = []  # list of opened tags
 

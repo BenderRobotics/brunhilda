@@ -1,7 +1,8 @@
-from copy import deepcopy
-from typing import Dict, List, Optional
+from __future__ import annotations
 
-from doorstop import Item
+from copy import deepcopy
+
+from doorstop import Item  # ty: ignore[unresolved-import]
 
 from ..data import Summary
 from .html_output import HtmlOutput
@@ -17,15 +18,16 @@ class HtmlUserStoriesSummaryOutput(HtmlOutput):
     This class creates a HTML output for user stories created by doorstop package.
     """
 
-    def print(
+    def print(  # noqa: PLR0913
         self,
+        *,
         name: str,
-        testsuite: Dict,
-        user_stories: List[Item],
+        testsuite: dict,
+        user_stories: list[Item],
         summary: Summary,
-        issue_list_path: Optional[str] = None,
-        test_plan_paths: Optional[Dict[str, str]] = None,
-        user_data: Dict[str, str] = None
+        issue_list_path: str | None = None,
+        test_plan_paths: dict[str, str] | None = None,
+        user_data: dict[str, str] | None = None,
     ) -> str:
         """
         Prints user stories summary to HTML document. User stories are expected to be in doorstop format.
@@ -43,7 +45,6 @@ class HtmlUserStoriesSummaryOutput(HtmlOutput):
         groups = list()
 
         for user_story in user_stories:
-
             if not isinstance(user_story, Item):
                 raise ValueError('User story is not object of doorstop item.')
 
@@ -85,7 +86,7 @@ class HtmlUserStoriesSummaryOutput(HtmlOutput):
             issue_list_path=issue_list_path,
             test_plan_paths=test_plan_paths,
             user_data=user_data,
-            brunhilda_version=brunhilda_version
+            brunhilda_version=brunhilda_version,
         )
 
         return rendered

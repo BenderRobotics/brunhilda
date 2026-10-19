@@ -5,8 +5,7 @@ dynamic = ["version"]
 authors = [
     { name = "Bender Robotics s.r.o", email = "opensource@benderrobotics.com" },
 ]
-license = "MIT"
-license-files = ["LICENSE"]
+license = { text = "MIT" }
 readme = "README.md"
 requires-python = ">=3.8"
 keywords = []
@@ -21,6 +20,7 @@ dependencies = [
     'simplejson>=3.17.6',
     'natsort>=8.1.0',
     'tqdm>=4.67.3',
+    'typing_extensions>=4.4.0',
 ]
 classifiers = [
     "Operating System :: OS Independent",
@@ -49,8 +49,8 @@ test = [
     "bs4",
 ]
 dev = [
-    "mypy",
-    "yapf",
+    "ty==0.0.86",
+    "ruff==0.16.10",
     "numpy",
     "lorem",
 ]
@@ -74,44 +74,9 @@ write_to = "src/brunhilda/__version__.py"
 version_scheme = "guess-next-dev"
 local_scheme = "node-and-date"
 
-
-[tool.yapf]
-based_on_style="google"
-column_limit=120
-split_before_logical_operator=true
-continuation_align_style="SPACE"
-dedent_closing_brackets=true
-
-
-[tool.mypy]
-warn_return_any = true
-warn_unused_configs = true
-warn_unreachable = true
-disallow_untyped_calls = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-check_untyped_defs = true
-show_error_codes = true
-junit_xml = "report-mypy.xml"
-exclude = ["venv"]
-ignore_missing_imports = true
-
-
-[tool.isort]
-# isort configuration:
-# https://github.com/timothycrosley/isort/wiki/isort-Settings
-include_trailing_comma = true
-use_parentheses = true
-skip_gitignore = true
-# See https://github.com/timothycrosley/isort#multi-line-output-modes
-multi_line_output = 3
-line_length = 120
-
-
 [tool.pytest.ini_options]
 # Directories that are not visited by pytest collector:
 norecursedirs = ["*.egg", ".eggs", "dist", "build", "docs", ".tox", ".git", "__pycache__",]
-
 
 [tool.coverage.run]
 branch = true
@@ -154,3 +119,42 @@ precision = 2
 
 [tool.coverage.html]
 directory = "htmlcov"
+
+[tool.ruff]
+line-length = 120
+target-version = "py38"
+exclude = [
+    "dev",
+    "venv",
+    "**/data/**",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # Pyflakes
+    "I",  # isort
+    "UP", # pyupgrade (kontrola novější syntaxe)
+    "PT", # flake8-pytest-style
+    "PL", # pylint
+    "N",  # pep8 naming
+]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint.per-file-ignores]
+"test/**/*" = [
+    "PLR2004", # Magic values in comparisons
+]
+
+[tool.ty.environment]
+python-version = "3.8"
+
+[tool.ty.src]
+exclude = [
+    "dev",
+    "venv",
+    "test/**",
+]

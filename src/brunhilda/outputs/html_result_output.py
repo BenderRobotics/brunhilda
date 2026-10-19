@@ -1,5 +1,6 @@
+from __future__ import annotations
+
 import copy
-from typing import Dict
 
 from ..data import Summary
 from .html_output import HtmlOutput
@@ -15,7 +16,7 @@ class HtmlResultOutput(HtmlOutput):
     Generates a detailed HTML report of the executed test run.
     """
 
-    def print(self, env_info: Dict, user_data: Dict, result, summary: Summary, justified_record: bool = False) -> str:
+    def print(self, env_info: dict, user_data: dict, result, summary: Summary, justified_record: bool = False) -> str:
         """
         Prints test result to HTML document.
 
@@ -83,6 +84,6 @@ class HtmlResultOutput(HtmlOutput):
             brunhilda_version=brunhilda_version,
             justified_record=justified_record,
             subtests_results=subtests_results,
-            suite_graph=show_suite_graph
+            suite_graph=show_suite_graph,
         )
         return rendered

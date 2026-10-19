@@ -17,17 +17,18 @@ def pytest_configure(config):
 
 def pytest_runtest_setup(item: pytest.Item):
     if item.get_closest_marker('only_actual_data'):
-        if (hasattr(item, 'callspec') and item.callspec.params.get('generated_reports') == 'original_data'):
+        if hasattr(item, 'callspec') and item.callspec.params.get('generated_reports') == 'original_data':
             pytest.skip('Test is marked with @pytest.mark.only_actual_data and ignores legacy data.')
 
 
 @pytest.fixture(
     scope='module',
     params=['original_data', 'actual_data'],
-    ids=['exec_version < reporter_version', 'exec_version == reporter_version']
+    ids=['exec_version < reporter_version', 'exec_version == reporter_version'],
 )
-def generated_reports(request: pytest.FixtureRequest,
-                      tmp_path_factory: pytest.TempPathFactory) -> dict[str, BeautifulSoup]:
+def generated_reports(
+    request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
+) -> dict[str, BeautifulSoup]:
     """
     Generate the three HTML reports for one dataset and parse them with BeautifulSoup.
 

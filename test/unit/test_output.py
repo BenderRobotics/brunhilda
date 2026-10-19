@@ -1,7 +1,6 @@
 import datetime
 import os
-import urllib.parse
-from unittest.mock import MagicMock, mock_open, patch
+from unittest.mock import mock_open, patch
 
 import jinja2
 import pytest
@@ -12,13 +11,14 @@ from brunhilda.outputs.output import Output, _quote_path
 
 
 @pytest.mark.parametrize(
-    'input_path, expected_output', [
+    ('input_path', 'expected_output'),
+    [
         ('folder/file.html', 'folder/file.html'),
         ('folder\\subfolder\\file.html', 'folder/subfolder/file.html'),
         ('my folder/my file.html', 'my%20folder/my%20file.html'),
         ('folder/file_ščřž.html', 'folder/file_%C5%A1%C4%8D%C5%99%C5%BE.html'),
         ('folder\\subfolder/file.html', 'folder/subfolder/file.html'),
-    ]
+    ],
 )
 def test_quote_path(input_path, expected_output):
     assert _quote_path(input_path) == expected_output
@@ -28,7 +28,6 @@ def test_quote_path(input_path, expected_output):
 
 
 class TestOutput:
-
     @pytest.fixture
     def output_instance(self):
         return Output()

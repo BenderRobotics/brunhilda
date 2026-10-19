@@ -1,13 +1,18 @@
+from __future__ import annotations
+
 from enum import Enum
-from typing import Callable, List, Union
+from typing import Callable
 
 __all__ = ['CoveragePolicy', 'evaluate_result']
+
+THRESHOLD_VALUE = 0.8
 
 
 class CoveragePolicy(Enum):
     """
     Enum defining policies for feature coverage evaluation.
     """
+
     STRICT = 'strict'
     MAJORITY = 'majority'
     THRESHOLD = 'threshold'
@@ -16,7 +21,7 @@ class CoveragePolicy(Enum):
     ONE_PASS = 'one-pass'
 
 
-def _strict_policy(results: List[str]) -> str:
+def _strict_policy(results: list[str]) -> str:
     """
     STRICT feature coverage policy.
     Evaluates results according to strict priority order. The first one to match will determine the outcome.
@@ -42,7 +47,7 @@ def _strict_policy(results: List[str]) -> str:
     return res
 
 
-def _all_pass_policy(results: List[str]) -> str:
+def _all_pass_policy(results: list[str]) -> str:
     """
     ALL_PASS feature coverage policy.
     Feature is PASSED only if all results are PASSED, SKIPPED or JUSTIFIED, otherwise feature is FAILED.
@@ -58,7 +63,7 @@ def _all_pass_policy(results: List[str]) -> str:
     return res
 
 
-def _one_pass_policy(results: List[str]) -> str:
+def _one_pass_policy(results: list[str]) -> str:
     """
     ONE_PASS feature coverage policy.
     Feature is PASSED if at least one result is PASSED, otherwise feature is FAILED.
@@ -74,7 +79,7 @@ def _one_pass_policy(results: List[str]) -> str:
     return res
 
 
-def _lenient_policy(results: List[str]) -> str:
+def _lenient_policy(results: list[str]) -> str:
     """
     LENIENT feature coverage policy.
     Feature is PASSED if at least one result is PASSED and there aren't any FAILED or ERRORED results.
@@ -90,7 +95,7 @@ def _lenient_policy(results: List[str]) -> str:
     return res
 
 
-def _majority_policy(results: List[str]) -> str:
+def _majority_policy(results: list[str]) -> str:
     """
     MAJORITY feature coverage policy.
     Feature is result as same as the most common result. In case of tie, the dict sort decides.
@@ -107,10 +112,10 @@ def _majority_policy(results: List[str]) -> str:
         'JUSTIFIED': results.count('JUSTIFIED'),
         'PASSED': results.count('PASSED'),
     }
-    return max(majority, key=majority.get)
+    return max(majority, key=majority.__getitem__)
 
 
-def _threshold_policy(results: List[str]) -> str:
+def _threshold_policy(results: list[str]) -> str:
     """
     MAJORITY feature coverage policy.
     Feature is PASSED if share of PASSED result is equal or greater than 80 %. Otherwise feature result is FAILED.
@@ -123,7 +128,7 @@ def _threshold_policy(results: List[str]) -> str:
 
     if all(r == 'SKIPPED' for r in results):
         res = 'SKIPPED'
-    elif pass_ratio >= 0.8:
+    elif pass_ratio >= THRESHOLD_VALUE:
         res = 'PASSED'
     else:
         res = 'FAILED'
@@ -132,7 +137,7 @@ def _threshold_policy(results: List[str]) -> str:
 
 
 def evaluate_result(
-    results: List[str], policy: Union[CoveragePolicy, Callable[[List[str]], str]] = CoveragePolicy.STRICT
+    results: list[str], policy: CoveragePolicy | Callable[[list[str]], str] = CoveragePolicy.STRICT
 ) -> str:
     """
     Evaluates results by given policy.

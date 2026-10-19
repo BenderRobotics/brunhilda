@@ -1,5 +1,6 @@
+from __future__ import annotations
+
 from copy import deepcopy
-from typing import Dict, Optional, Tuple
 
 from .html_output import HtmlOutput
 
@@ -15,7 +16,7 @@ class HtmlTestPlanOutput(HtmlOutput):
     """
 
     def print(
-        self, name: str, testsuite: Dict, levels: Optional[Tuple[str, ...]], user_data: Dict[str, str] = None
+        self, name: str, testsuite: dict, levels: tuple[str, ...] | None, user_data: dict[str, str] | None = None
     ) -> str:
         """
         Prints test plan to HTML document.
@@ -47,6 +48,6 @@ class HtmlTestPlanOutput(HtmlOutput):
             preamble=self._include_preamble,
             tests=entries,
             user_data=user_data,
-            brunhilda_version=brunhilda_version
+            brunhilda_version=brunhilda_version,
         )
         return rendered

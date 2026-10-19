@@ -1,12 +1,26 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
+
+from typing_extensions import Self
 
 try:
     from typing import Literal
 except ImportError:  # pragma: no cover
     from typing_extensions import Literal
 
-Result = Literal['PASSED', 'FAILED', 'ERRORED', 'JUSTIFIED', 'SKIPPED', 'UNEXPECTED-SUCCESS', 'EXPECTED-FAILURE',
-                 'NOT-EXECUTED', 'NOT-COVERED', 'OUT-OF-SCOPE']
+Result = Literal[
+    'PASSED',
+    'FAILED',
+    'ERRORED',
+    'JUSTIFIED',
+    'SKIPPED',
+    'UNEXPECTED-SUCCESS',
+    'EXPECTED-FAILURE',
+    'NOT-EXECUTED',
+    'NOT-COVERED',
+    'OUT-OF-SCOPE',
+]
 
 
 @dataclass(eq=True, unsafe_hash=True)
@@ -16,6 +30,7 @@ class TestsResultsSummary:
 
     Contains number of passed, failed, ... tests.
     """
+
     passed: int = 0
     failed: int = 0
     errored: int = 0
@@ -28,8 +43,14 @@ class TestsResultsSummary:
     @property
     def total(self) -> int:
         return (
-            self.passed + self.failed + self.errored + self.skipped + self.justified + self.expected_failures +
-            self.unexpected_successes + self.not_executed
+            self.passed
+            + self.failed
+            + self.errored
+            + self.skipped
+            + self.justified
+            + self.expected_failures
+            + self.unexpected_successes
+            + self.not_executed
         )
 
     @property
@@ -64,34 +85,42 @@ class TestsResultsSummary:
     def pct_not_executed(self) -> float:
         return (self.not_executed / self.total * 100.0) if (self.total != 0) else 0.0
 
-    def __add__(self, result: Result):
+    def __iadd__(self, result: Result | str) -> Self:
+        """
+        Add result to summary in-place.
+
+        :param result: result that will be added to summary
+        """
+        res = str(result).upper().replace(' ', '-').replace('_', '-').strip()
+
+        if res == 'PASSED':
+            self.passed += 1
+        elif res == 'ERRORED':
+            self.errored += 1
+        elif res == 'FAILED':
+            self.failed += 1
+        elif res == 'JUSTIFIED':
+            self.justified += 1
+        elif res == 'SKIPPED':
+            self.skipped += 1
+        elif res == 'EXPECTED-FAILURE':
+            self.expected_failures += 1
+        elif res == 'UNEXPECTED-SUCCESS':
+            self.unexpected_successes += 1
+        elif res in ['NOT-EXECUTED', 'EMPTY']:
+            self.not_executed += 1
+        else:
+            raise ValueError(f'Unknown result "{res}".')
+
+        return self
+
+    def __add__(self, result: Result | str) -> Self:
         """
         Add result to summary.
 
         :param result: result that will be added to summary
         """
-        result = str(result).upper().replace(' ', '-').replace('_', '-').strip()
-
-        if result == 'PASSED':
-            self.passed += 1
-        elif result == 'ERRORED':
-            self.errored += 1
-        elif result == 'FAILED':
-            self.failed += 1
-        elif result == 'JUSTIFIED':
-            self.justified += 1
-        elif result == 'SKIPPED':
-            self.skipped += 1
-        elif result == 'EXPECTED-FAILURE':
-            self.expected_failures += 1
-        elif result == 'UNEXPECTED-SUCCESS':
-            self.unexpected_successes += 1
-        elif result in ['NOT-EXECUTED', 'EMPTY']:
-            self.not_executed += 1
-        else:
-            raise ValueError(f'Unknown result "{result}".')
-
-        return self
+        return self.__iadd__(result)
 
 
 @dataclass(eq=True, unsafe_hash=True)
@@ -100,6 +129,7 @@ class RequirementsResultSummary(TestsResultsSummary):
     Dataclass representing summary of requirements results.
     This class is also used for representing summary of features results.
     """
+
     out_of_scope: int = 0
     not_covered: int = 0
 
@@ -115,22 +145,30 @@ class RequirementsResultSummary(TestsResultsSummary):
     def pct_not_covered(self) -> float:
         return (self.not_covered / self.total * 100.0) if (self.total != 0) else 0.0
 
-    def __add__(self, result: Result):
+    def __iadd__(self, result: Result | str) -> Self:
+        """
+        Add result to summary in-place.
+
+        :param result: result that will be added to summary
+        """
+        res = str(result).upper().replace(' ', '-').replace('_', '-').strip()
+
+        if res == 'NOT-COVERED':
+            self.not_covered += 1
+            return self
+        elif res == 'OUT-OF-SCOPE':
+            self.out_of_scope += 1
+            return self
+
+        return super().__iadd__(res)
+
+    def __add__(self, result: Result | str) -> Self:
         """
         Add result to summary.
 
         :param result: result that will be added to summary
         """
-        result = str(result).upper().replace(' ', '-').replace('_', '-').strip()
-
-        if result == 'NOT-COVERED':
-            self.not_covered += 1
-            return self
-        elif result == 'OUT-OF-SCOPE':
-            self.out_of_scope += 1
-            return self
-
-        return super().__add__(result)
+        return self.__iadd__(result)
 
 
 class Summary:

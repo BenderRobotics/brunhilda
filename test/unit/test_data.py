@@ -4,7 +4,6 @@ from brunhilda.data import RequirementsResultSummary, Summary, TestsResultsSumma
 
 
 class TestTestResultsSummary:
-
     def test_initialization(self):
         summary = TestsResultsSummary(
             passed=10,
@@ -14,7 +13,7 @@ class TestTestResultsSummary:
             justified=1,
             expected_failures=1,
             unexpected_successes=0,
-            not_executed=0
+            not_executed=0,
         )
         assert summary.passed == 10
         assert summary.failed == 2
@@ -58,7 +57,7 @@ class TestTestResultsSummary:
         assert summary.pct_justified == 0.0
 
     @pytest.mark.parametrize(
-        'input_str, field_to_increment',
+        ('input_str', 'field_to_increment'),
         [
             ('PASSED', 'passed'),
             ('passed', 'passed'),
@@ -73,19 +72,50 @@ class TestTestResultsSummary:
             ('unexpected success', 'unexpected_successes'),
             ('NOT-EXECUTED', 'not_executed'),
             ('unknown', ValueError),  # Test error raise
-        ]
+        ],
     )
-    def test_add_results(self, input_str, field_to_increment):
+    def test_add_results_inplace(self, input_str, field_to_increment):
         summary = TestsResultsSummary(0, 0, 0, 0, 0, 0, 0, 0)
 
         if isinstance(field_to_increment, str):
-            # Calls __add__ (with + operator)
-            summary + input_str
+            # Calls __iadd__ (with + operator)
+            summary += input_str
 
             assert getattr(summary, field_to_increment) == 1
             assert summary.total == 1
         else:
-            with pytest.raises(ValueError):
+            with pytest.raises(field_to_increment):
+                summary + input_str
+
+    @pytest.mark.parametrize(
+        ('input_str', 'field_to_increment'),
+        [
+            ('PASSED', 'passed'),
+            ('passed', 'passed'),
+            ('FAILED', 'failed'),
+            ('ERRORED', 'errored'),
+            ('SKIPPED', 'skipped'),
+            ('JUSTIFIED', 'justified'),
+            ('EXPECTED-FAILURE', 'expected_failures'),
+            ('expected failure', 'expected_failures'),
+            ('expected_failure', 'expected_failures'),
+            ('UNEXPECTED-SUCCESS', 'unexpected_successes'),
+            ('unexpected success', 'unexpected_successes'),
+            ('NOT-EXECUTED', 'not_executed'),
+            ('unknown', ValueError),  # Test error raise
+        ],
+    )
+    def test_add_results_add(self, input_str, field_to_increment):
+        summary = TestsResultsSummary(0, 0, 0, 0, 0, 0, 0, 0)
+
+        if isinstance(field_to_increment, str):
+            # Calls __add__
+            summary = summary + input_str
+
+            assert getattr(summary, field_to_increment) == 1
+            assert summary.total == 1
+        else:
+            with pytest.raises(field_to_increment):
                 summary + input_str
 
     def test_add_chaining(self):
@@ -99,7 +129,6 @@ class TestTestResultsSummary:
 
 
 class TestRequirementsResultSummary:
-
     def test_initialization(self):
         summary = RequirementsResultSummary(
             passed=10,
@@ -111,7 +140,7 @@ class TestRequirementsResultSummary:
             unexpected_successes=0,
             not_executed=0,
             not_covered=5,
-            out_of_scope=15
+            out_of_scope=15,
         )
         assert summary.passed == 10
         assert summary.failed == 2
@@ -136,7 +165,7 @@ class TestRequirementsResultSummary:
             unexpected_successes=1,
             not_executed=1,
             not_covered=1,
-            out_of_scope=1
+            out_of_scope=1,
         )
 
         assert summary.total == 100
@@ -163,7 +192,7 @@ class TestRequirementsResultSummary:
         assert summary.pct_out_of_scope == 0.0
 
     @pytest.mark.parametrize(
-        'input_str, field_to_increment',
+        ('input_str', 'field_to_increment'),
         [
             ('PASSED', 'passed'),
             ('passed', 'passed'),
@@ -182,19 +211,54 @@ class TestRequirementsResultSummary:
             ('out of scope', 'out_of_scope'),
             ('OUT-OF-SCOPE', 'out_of_scope'),
             ('unknown', ValueError),  # Test error raise
-        ]
+        ],
     )
-    def test_add_results(self, input_str, field_to_increment):
+    def test_add_results_inplace(self, input_str, field_to_increment):
         summary = RequirementsResultSummary(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
 
         if isinstance(field_to_increment, str):
-            # Calls __add__ (with + operator)
-            summary + input_str
+            # Calls __iadd__ (with + operator)
+            summary += input_str
 
             assert getattr(summary, field_to_increment) == 1
             assert summary.total == 1
         else:
-            with pytest.raises(ValueError):
+            with pytest.raises(field_to_increment):
+                summary + input_str
+
+    @pytest.mark.parametrize(
+        ('input_str', 'field_to_increment'),
+        [
+            ('PASSED', 'passed'),
+            ('passed', 'passed'),
+            ('FAILED', 'failed'),
+            ('ERRORED', 'errored'),
+            ('SKIPPED', 'skipped'),
+            ('JUSTIFIED', 'justified'),
+            ('EXPECTED-FAILURE', 'expected_failures'),
+            ('expected failure', 'expected_failures'),
+            ('expected_failure', 'expected_failures'),
+            ('UNEXPECTED-SUCCESS', 'unexpected_successes'),
+            ('unexpected success', 'unexpected_successes'),
+            ('NOT-EXECUTED', 'not_executed'),
+            ('NOT-COVERED', 'not_covered'),
+            ('not_covered', 'not_covered'),
+            ('out of scope', 'out_of_scope'),
+            ('OUT-OF-SCOPE', 'out_of_scope'),
+            ('unknown', ValueError),  # Test error raise
+        ],
+    )
+    def test_add_results_add(self, input_str, field_to_increment):
+        summary = RequirementsResultSummary(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+
+        if isinstance(field_to_increment, str):
+            # Calls __add__
+            summary = summary + input_str
+
+            assert getattr(summary, field_to_increment) == 1
+            assert summary.total == 1
+        else:
+            with pytest.raises(field_to_increment):
                 summary + input_str
 
     def test_add_chaining(self):
@@ -209,7 +273,6 @@ class TestRequirementsResultSummary:
 
 
 class TestSummary:
-
     def test_init(self):
         s = Summary()
         assert isinstance(s.results, TestsResultsSummary)
@@ -218,40 +281,18 @@ class TestSummary:
         assert s.levels == {}
 
     @pytest.mark.parametrize(
-        'counts, expected_result', [
-            ({
-                'errored': 1,
-                'passed': 100,
-                'failed': 50
-            }, 'ERRORED'),
-            ({
-                'failed': 1,
-                'passed': 100,
-                'skipped': 50
-            }, 'FAILED'),
-            ({
-                'unexpected_successes': 1,
-                'passed': 100
-            }, 'FAILED'),
-            ({
-                'passed': 1,
-                'skipped': 10
-            }, 'PASSED'),
-            ({
-                'justified': 1,
-                'skipped': 10
-            }, 'PASSED'),
-            ({
-                'expected_failures': 1
-            }, 'PASSED'),
-            ({
-                'skipped': 5
-            }, 'SKIPPED'),
+        ('counts', 'expected_result'),
+        [
+            ({'errored': 1, 'passed': 100, 'failed': 50}, 'ERRORED'),
+            ({'failed': 1, 'passed': 100, 'skipped': 50}, 'FAILED'),
+            ({'unexpected_successes': 1, 'passed': 100}, 'FAILED'),
+            ({'passed': 1, 'skipped': 10}, 'PASSED'),
+            ({'justified': 1, 'skipped': 10}, 'PASSED'),
+            ({'expected_failures': 1}, 'PASSED'),
+            ({'skipped': 5}, 'SKIPPED'),
             ({}, 'NOT-EXECUTED'),
-            ({
-                'not_executed': 5
-            }, 'NOT-EXECUTED'),
-        ]
+            ({'not_executed': 5}, 'NOT-EXECUTED'),
+        ],
     )
     def test_overall_result_logic(self, counts, expected_result):
         """

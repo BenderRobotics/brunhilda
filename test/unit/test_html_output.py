@@ -1,4 +1,3 @@
-import os
 from unittest.mock import mock_open, patch
 
 import colorama
@@ -8,7 +7,6 @@ from brunhilda.outputs.html_output import HtmlOutput
 
 
 class TestHtmlOutput:
-
     # --- Tests for __init__ and preamble load ---
 
     def test_init_no_preamble(self):
@@ -28,7 +26,7 @@ class TestHtmlOutput:
         with patch('builtins.open', mock_open()) as mock_file:
             handlers = [
                 mock_open(read_data='<p>Part 1</p>').return_value,
-                mock_open(read_data='<p>Part 2</p>').return_value
+                mock_open(read_data='<p>Part 2</p>').return_value,
             ]
             mock_file.side_effect = handlers
 
@@ -66,12 +64,15 @@ class TestHtmlOutput:
         assert 'Line 2 indented' in html
 
     @pytest.mark.parametrize(
-        'docstring, expected_output', [
+        ('docstring', 'expected_output'),
+        [
             (
-                '        | Connect the P1P2 simulator device and add Hydro slave device, then start the initial communication\n'
-                '          between the simulated Hydro and DUT and wait for the state NORMAL in DUT.\n'
+                '        | Connect the P1P2 simulator device and add Hydro slave device, then start the initial '
+                'communication\n          between the simulated Hydro and DUT and wait for the state NORMAL in DUT.\n'
                 '        | Launch the debug GUI tool.',
-                '<div class="line-block">\n<div class="line">Connect the P1P2 simulator device and add Hydro slave device, then start the initial communication\nbetween the simulated Hydro and DUT and wait for the state NORMAL in DUT.</div>\n<div class="line">Launch the debug GUI tool.</div>\n</div>'
+                '<div class="line-block">\n<div class="line">Connect the P1P2 simulator device and add Hydro '
+                'slave device, then start the initial communication\nbetween the simulated Hydro and DUT and wait '
+                'for the state NORMAL in DUT.</div>\n<div class="line">Launch the debug GUI tool.</div>\n</div>',
             ),
             ('    Step one\n    Step two', '<p>Step one\nStep two</p>'),
             ('    Text with trailing space   \n    Second line  ', '<p>Text with trailing space\nSecond line</p>'),
@@ -79,10 +80,10 @@ class TestHtmlOutput:
             ('    Link to parameter *.', '<p>Link to parameter *.</p>'),
             (
                 '    Check if **DHW_reheatFG** is set to *True*.',
-                '<p>Check if <strong>DHW_reheatFG</strong> is set to <em>True</em>.</p>'
+                '<p>Check if <strong>DHW_reheatFG</strong> is set to <em>True</em>.</p>',
             ),
             (123, ''),
-        ]
+        ],
     )
     def test_format_doc_test_steps(self, docstring, expected_output):
         output = HtmlOutput()
@@ -96,8 +97,10 @@ class TestHtmlOutput:
 
     def test_format_logging(self):
         output = HtmlOutput()
-        log_text = '2023-01-01 10:00:00 - root - INFO - Application started\n' \
-                   '2023-01-01 10:00:01 - root - ERROR - Something went wrong'
+        log_text = (
+            '2023-01-01 10:00:00 - root - INFO - Application started\n'
+            '2023-01-01 10:00:01 - root - ERROR - Something went wrong'
+        )
 
         html = output._format_logging(log_text)
         print(html)

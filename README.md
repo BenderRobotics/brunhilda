@@ -76,7 +76,7 @@ test/integration/14492/
 
 To speed up the execution of useful operations for development, vscode tasks are implemented.
 
-- `static-type-check` Static type checking using `mypy`
+- `static-type-check` Static type checking using `ty`
 - `test-with-coverage` Running unit tests including measuring code coverage.
 - `integration-tests` Running integration tests.
 
