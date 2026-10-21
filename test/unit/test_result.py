@@ -1,12 +1,14 @@
+import enum
 import io
 import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
 import pytest
+import yaml
 
 import brunhilda.result as target_module
-from brunhilda.result import BRunhildaTestResult, CatchedStream, yaml_str_presenter
+from brunhilda.result import BRunhildaTestResult, CatchedStream, SafeReportDumper, yaml_str_presenter
 
 
 @pytest.fixture
@@ -189,7 +191,7 @@ class TestBRunhildaTestResult:
         result_instance.startTest(dummy_test_case)
 
         subtest = unittest.TestCase()
-        subtest.id = lambda: 'test_dummy (param = 1)'
+        subtest.id = lambda: 'dummy_module.test_dummy (param = 1)'
         subtest.params = {'param': 1}
         subtest._testMethodName = 'test_dummy'
 
@@ -266,6 +268,59 @@ class TestBRunhildaTestResult:
         # YAML
         result_instance._serialize(data, 'output.yaml')
         mock_write.assert_called()
+
+    def test_subtest_enum_yaml_serialization(self, result_instance):
+        class Connectors(enum.Enum):
+            X1 = 'x1'
+
+        class Numbers(enum.IntEnum):
+            ONE = 1
+
+        class SubTestSample(unittest.TestCase):
+            def test_passed_enums(self):
+                with self.subTest(p=Connectors.X1):
+                    pass
+                with self.subTest(n=Numbers.ONE):
+                    pass
+
+            def test_skipped_enum(self):
+                with self.subTest(s=Connectors.X1):
+                    self.skipTest('skipped connector')
+
+        SubTestSample('test_passed_enums').run(result_instance)
+
+        # Serialize subtests to YAML and ensure yaml.safe_load can load them back
+        yaml_content = yaml.dump(result_instance.subtests, Dumper=SafeReportDumper)
+        loaded = yaml.safe_load(yaml_content)
+
+        assert len(loaded) == 2
+
+        assert loaded[0]['name'] == "{'p': 'Connectors.X1'}"
+        assert loaded[0]['parameters'] == {'p': 'Connectors.X1'}
+        assert loaded[0]['result'] == 'PASSED'
+
+        assert loaded[1]['name'] == "{'n': 'Numbers.ONE'}"
+        assert loaded[1]['parameters'] == {'n': 'Numbers.ONE'}
+        assert loaded[1]['result'] == 'PASSED'
+
+        SubTestSample('test_skipped_enum').run(result_instance)
+
+        # Serialize subtests to YAML and ensure yaml.safe_load can load them back
+        yaml_content = yaml.dump(result_instance.subtests, Dumper=SafeReportDumper)
+        loaded = yaml.safe_load(yaml_content)
+
+        assert len(loaded) == 1
+
+        assert loaded[0]['name'] == "{'s': 'Connectors.X1'}"
+        assert loaded[0]['parameters'] == {'s': 'Connectors.X1'}
+        assert loaded[0]['result'] == 'SKIPPED'
+        assert loaded[0]['reason'] == 'skipped connector'
+
+        # Roundtrip check via result_instance._serialize
+        written = {}
+        result_instance._write_file = lambda filename, content: written.update({filename: content})
+        result_instance._serialize(result_instance.subtests, 'tests.yaml')
+        assert yaml.safe_load(written['tests.yaml']) == loaded
 
     def test_uuid_default_without_test_id_tag(self, result_instance, dummy_test_case, mocker):
         mocker.patch.object(target_module, 'parse_tags', return_value={'tag': 'val'})

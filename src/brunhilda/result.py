@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import base64
 import datetime
+import enum
 import io
 import os
 import platform
 import pprint
+import re
 import socket
 import sys
 import time
@@ -43,6 +45,8 @@ EXPECTED_FAILURE = 'EXPECTED-FAILURE'
 UNEXPECTED_SUCCESS = 'UNEXPECTED-SUCCESS'
 NOT_EXECUTED = 'NOT-EXECUTED'
 
+_ENUM_REPR = re.compile(r'<([^:>]+):[^>]*>')  # <Cls.MEMBER: value> -> 'Cls.MEMBER'
+
 
 def yaml_str_presenter(dumper, text):
     """Custom string presenter to dump multiline strings nicely"""
@@ -53,6 +57,22 @@ def yaml_str_presenter(dumper, text):
         return dumper.represent_scalar('tag:yaml.org,2002:str', text)
 
     return dumper.represent_scalar('tag:yaml.org,2002:str', text)
+
+
+class SafeReportDumper(yaml.SafeDumper):
+    """
+    YAML dumper for result files that only emits standard tags, so `yaml.safe_load` can read them back.
+
+    Any type without a safe representer (enum members, custom objects) is written as its `str()`.
+    """
+
+    pass
+
+
+SafeReportDumper.add_representer(str, yaml_str_presenter)
+SafeReportDumper.add_multi_representer(
+    object, lambda dumper, data: dumper.represent_scalar('tag:yaml.org,2002:str', str(data))
+)
 
 
 class CatchedStream:
@@ -250,6 +270,18 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         """
         test_id = test.id()
         return '.'.join(chunk for chunk in test_id.split('.') if chunk != test.__module__)
+
+    def _get_subtest_ids(self, subtest: unittest.TestCase) -> tuple[str, str]:
+        """
+        Get subtests ID and UUID based on subtests params.
+
+        :param subtest: subtest whose IDs will be get
+        :return: subtest ID and subtest UUID
+        """
+        raw = _ENUM_REPR.sub(r"'\1'", subtest.id())
+        subtest_id = raw.split('.', 1)[1]
+        subtest_uuid = self._test_metadata['uuid'] + raw.split(' ', 1)[1].replace(' ', '')
+        return subtest_id, subtest_uuid
 
     @classmethod
     def _render_img(cls, img, fmt='jpg', height=612) -> tuple[bytes | numpy.ndarray, str] | None:
@@ -675,20 +707,20 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
 
         test_id = self._test_metadata['test_id']
         test_uuid = self._test_metadata['uuid']
-        subtest_id = subtest.id().lstrip(test.__module__ + '.')
-        subtest_uuid = self._test_metadata['uuid'] + subtest.id().split(' ', 1)[1].replace(' ', '')
+        subtest_id, subtest_uuid = self._get_subtest_ids(subtest)
         self._process_test_extra(subtest, subtest_id)
         num = 1 + len(self.subtests)
+        params = self._clean_params(dict(cast(Any, subtest).params))
 
         self.subtests.append(
             {
                 'num': num,
                 'subtest_id': subtest_id,
                 'subtest_uuid': subtest_uuid,
-                'name': str(dict(cast(Any, subtest).params)),
+                'name': str(params),
                 'result': PASSED,
                 'extra': cast(Any, subtest).extra,
-                'parameters': dict(cast(Any, subtest).params),
+                'parameters': params,
             }
         )
 
@@ -742,16 +774,17 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         # When sub test is skipped, this method is called as well, so only way how to
         # detect skipped sub tests is to check the test class.
         if test.__class__.__name__ == '_SubTest':
-            subtest_id = test.id().split('.', 1)[1]
+            subtest_id, subtest_uuid = self._get_subtest_ids(test)
+            params = self._clean_params(dict(cast(Any, test).params))
             self.subtests.append(
                 {
                     'num': 1 + len(self.subtests),
                     'subtest_id': subtest_id,
-                    'subtest_uuid': f'{self._test_metadata["uuid"] + test.id().split(" ", 1)[1].replace(" ", "")}',
-                    'name': str(dict(cast(Any, test).params)),
+                    'subtest_uuid': subtest_uuid,
+                    'name': str(params),
                     'result': SKIPPED,
                     'reason': reason,
-                    'parameters': dict(cast(Any, test).params),
+                    'parameters': params,
                 }
             )
         else:
@@ -836,6 +869,16 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             }
         )
 
+    @staticmethod
+    def _clean_params(params: dict) -> dict:
+        """
+        Make subtest parameters serializable and readable: enum members become `EnumClass.MEMBER`.
+
+        :param params: subtest parameters
+        :return: copy of the parameters with enum members replaced by their names
+        """
+        return {k: f'{type(v).__name__}.{v.name}' if isinstance(v, enum.Enum) else v for k, v in params.items()}
+
     def _format_exc_info(self, err, test: unittest.TestCase) -> str:
         exc_func = getattr(self, '_exc_info_to_string', None)
         if callable(exc_func):
@@ -867,8 +910,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         :param filename: name of new serialized file
         """
         if filename.lower().endswith(('yaml', 'yml')):
-            yaml.add_representer(str, yaml_str_presenter)
-            serialized = yaml.dump(content)
+            serialized = yaml.dump(content, Dumper=SafeReportDumper)
         elif filename.lower().endswith('json'):
             serialized = json.dumps(content, default=str, sort_keys=True, indent=4)
         else:
