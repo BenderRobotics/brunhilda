@@ -7,8 +7,9 @@
     $(document).ready(function() {
         for (const result of results) {
             (function(r) {
-                if ($("#run-summary--" + r).length) {
-                    $("#run-summary--" + r).change(function() {
+                const $checkbox = $("#run-summary--" + r);
+                if ($checkbox.length) {
+                    $checkbox.change(function() {
                         if (this.checked) {
                             $(".test--" + r).removeClass("test--hidden");
                         }
@@ -28,13 +29,19 @@
                             }
                         }
                     });
+
+                    // Apply checkbox filters after page return
+                    $(window).on('pageshow', function() {
+                        $checkbox.trigger('change');
+                    });
                 }
             })(result);
         }
 
         var all_options = $("#level-selector option").map(function() {return $(this).val();}).get();
         all_options = all_options.filter(option => option != "all");
-        $("#level-selector").change(function() {
+        const $levelSelector = $("#level-selector");
+        $levelSelector.change(function() {
             if (this.value === "all") {
                 for (const option of all_options) {
                     $(".test_level--" + option).removeClass("test--hidden_lvl");
@@ -47,6 +54,13 @@
                         $(".test_level--" + option).addClass("test--hidden_lvl");
                     }
                 }
+            }
+        });
+
+        // Apply level selector filter after page return
+        $(window).on('pageshow', function() {
+            if ($levelSelector.length) {
+                $levelSelector.trigger('change');
             }
         });
 
@@ -97,6 +111,11 @@
                     $("." + hiddenClass).removeClass(hiddenClass);
                 }
             });
+
+            // Apply text filter after page return
+            $(window).on('pageshow', function() {
+                $(inputSelector).trigger('change');
+            });
         }
 
         /* Custom filter activation */
@@ -106,7 +125,8 @@
         /* This filter can be applied as search within the text. No space replacements. Values are case insensitive.
         Values that do not contain specific input are hidden.
         */
-        $("#filter_req").on('change keyup paste', function () {
+        const $filterReq = $("#filter_req");
+        $filterReq.on('change keyup paste', function () {
             if (this.value != "") {
                 const filterValue = this.value.toLowerCase();
 
@@ -124,6 +144,11 @@
             else {
                 $(".test--hidden_id").removeClass("test--hidden_id");
             }
+        });
+
+        // Apply requirement filter after page return
+        $(window).on('pageshow', function() {
+            $filterReq.trigger('change');
         });
     });
 </script>

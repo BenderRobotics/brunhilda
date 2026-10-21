@@ -329,14 +329,14 @@
 
 <script>
     $(document).ready(function() {
-        const req_types = ['not-covered', 'out-of-scope', 'passed', 'failed', 'errored', 'justified', 'skipped', 'expected-failure', 'unexpect-success'];
+        const req_types = ['not-executed', 'not-covered', 'out-of-scope', 'passed', 'failed', 'errored', 'justified', 'skipped', 'expected-failure', 'unexpected-success'];
 
         for (const type of req_types) {
             (function(t) {
-                const checkboxId = "#req-summary--" + t;
+                const $checkbox = $("#req-summary--" + t);
 
-                if ($(checkboxId).length) {
-                    $(checkboxId).change(function() {
+                if ($checkbox.length) {
+                    $checkbox.change(function() {
                         const rowsToToggle = $("tr.filterable").has("td.req--" + t);
 
                         if (this.checked) {
@@ -345,12 +345,21 @@
                             rowsToToggle.addClass("req--hidden");
                         }
                     });
+
+                    // Apply checkbox filters after page return
+                    $(window).on('pageshow', function() {
+                        $checkbox.trigger('change');
+                    });
                 }
             })(type);
         }
 
+        let evaluateTimer = null;
+
         function evaluateRequirementsVisibility() {
-            setTimeout(function() {
+            clearTimeout(evaluateTimer);
+
+            evaluateTimer = setTimeout(function() {
                 const currentLevel = $("#level-selector").val();
 
                 $("tr.filterable").each(function() {
@@ -372,11 +381,20 @@
                         }
                     }
                 });
-            }, 0);
+            }, 50);
         }
 
-        $("#level-selector").on("change", evaluateRequirementsVisibility);
+        const $levelSelector = $("#level-selector");
+        $levelSelector.on("change", evaluateRequirementsVisibility);
         $('.run-summary input[type="checkbox"]').on("change", evaluateRequirementsVisibility);
+
+        // Apply level filters after page return
+        $(window).on('pageshow', function() {
+            if ($levelSelector.length) {
+                $levelSelector.trigger('change');
+            }
+            evaluateRequirementsVisibility();
+        });
 
         evaluateRequirementsVisibility();
     });

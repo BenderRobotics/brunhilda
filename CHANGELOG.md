@@ -11,6 +11,8 @@
 ### 🐛 Fixed
 
 - Adapt test name cells in features summary using underscore as a place for line wrap (refs [#14462](https://redmine.benderrobotics.com/issues/14462))
+- Fix keeping filtered data based on previous filter on page return (refs [#14829](https://redmine.benderrobotics.com/issues/14829))
+- Fix requirements result filter in Requirements Summary for `NOT EXECUTED` and `UNEXPECTED SUCCESS` results
 
 ### 🏗️ Changed
 
