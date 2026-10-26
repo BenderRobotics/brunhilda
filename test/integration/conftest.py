@@ -58,7 +58,6 @@ def generated_reports(
 
     legacy_folders = sorted(p for p in data_dir.iterdir() if p.is_dir() and p.name not in ('head', '__pycache__'))
     legacy_folder = legacy_folders[0] if legacy_folders else None
-    print(legacy_folder)
 
     if data_source == 'original_data':
         if legacy_folder is None:

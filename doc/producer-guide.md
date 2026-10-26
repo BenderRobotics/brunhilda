@@ -287,6 +287,13 @@ is equivalent to
 (tag1==A && tag2==B) || tag3==C
 ```
 
+Group prioritization using parenthesis is supported.
+
+```
+!(@smoke || execution == manual)
+execution == automatic && (expect-time < 3s || expect-time >= 15s)
+```
+
 #### Tag-based Test Filtering Examples
 
 `tag1` contains `A` and `tag2` is present:

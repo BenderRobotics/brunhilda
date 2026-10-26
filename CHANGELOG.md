@@ -7,6 +7,7 @@
 - Add support for `@test-id` tag index placeholder (`#`) for DDT tests (refs [#14387](https://redmine.benderrobotics.com/issues/14387))
 - Integrate type check to CI using `ty`, use `ruff` as a pre-commit linter (refs [#14864](https://redmine.benderrobotics.com/issues/14864))
 - Add support for using enum as a subtest parameter (refs [#14865](https://redmine.benderrobotics.com/issues/14865))
+- Add support for group priority evaluation using parenthesis in tag filtering (refs [#14944](https://redmine.benderrobotics.com/issues/14944))
 
 ### 🐛 Fixed
 

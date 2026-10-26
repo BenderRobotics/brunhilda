@@ -207,6 +207,13 @@ TAGS = {
         ('F<=5s', False),
         ('G<=5s', False),
         ('?A', ValueError),
+        ('(B==b)', True),
+        ('(B==c)', False),
+        ('!(B==c)', True),
+        ('!(B==b)', False),
+        ('(!Z)', True),
+        ('(!A)', False),
+        ('((B==b))', True),
     ],
 )
 def test_tag_filter_eval_condition(condition, expected_result):
@@ -227,6 +234,9 @@ def test_tag_filter_eval_condition(condition, expected_result):
         ('B==b && A=~c', True),
         ('Z=~c && D>=10s', False),
         ('D<20s && D>=10s', True),
+        ('(@A || @Z) && @B', True),
+        ('(@Z || @Y) && @B', False),
+        ('(@A && @B) && (@C && !Z)', True),
     ],
 )
 def test_tag_filter_eval_and(condition, expected_result):
@@ -245,6 +255,9 @@ def test_tag_filter_eval_and(condition, expected_result):
         ('D<20s || D>=10s', True),
         ('@X || @Y || @Z', False),
         ('B==x || B==y', False),
+        ('(@Z && @A) || @B', True),
+        ('(@Z && @A) || (@Y && @B)', False),
+        ('(@A && B == b) || @Z', True),
     ],
 )
 def test_tag_filter_eval_or(condition, expected_result):
@@ -257,7 +270,39 @@ def test_tag_filter_eval_or(condition, expected_result):
         ('@A', True),
         ('A == a && B == b || E >= 5s', True),
         ('A == a && B == b || E < 5s', False),
+        ('B == x || B == b && C == c', True),
+        ('(B == x || B == b) && C == c', True),
+        ('(B == b || B == x) && C == x', False),
+        ('B == b && (C == x || D >= 10s)', True),
+        ('B == b && (C == x || D < 5s)', False),
+        ('(B == x || C == c) && (E == 5s || @Z)', True),
+        ('(B == x || @Z) && (E == 5s || C == c)', False),
+        ('((@Z || B == b) && C == x) || E == 5s', True),
+        ('((@Z || B == b) && C == x) || E == 10s', False),
+        ('((@B))', True),
+        ('((@Z))', False),
+        ('(((B == b)))', True),
+        ('!(B == x || @Z)', True),
+        ('!(B == b || @Z)', False),
+        ('!(@Z) && (B == b || C == x)', True),
+        (' ( @B  ||  @Z )  &&  ( @C ) ', True),
+        ('( B == b && @A ) || ( @Z )', True),
     ],
 )
 def test_tag_filter_eval_tags(condition, expected_result):
     assert tag_filter.eval_tags(condition, TAGS) == expected_result
+
+
+@pytest.mark.parametrize(
+    ('invalid_condition', 'match_pattern'),
+    [
+        ('(@A && @B', r'Unmatched opening parenthesis in "\(@A && @B"\.'),
+        ('@A && @B)', r'Unmatched closing parenthesis in "@A && @B\)"\.'),
+        ('((@A || @B) && @C', r'Unmatched opening parenthesis in ".*"\.'),
+        ('(@A || @B)) && @C', r'Unmatched closing parenthesis in ".*"\.'),
+        (')@A(', r'Unmatched closing parenthesis in "\)@A\("\.'),
+    ],
+)
+def test_tag_filter_eval_tags_unmatched_parentheses(invalid_condition, match_pattern):
+    with pytest.raises(ValueError, match=match_pattern):
+        tag_filter.eval_tags(invalid_condition, TAGS)
