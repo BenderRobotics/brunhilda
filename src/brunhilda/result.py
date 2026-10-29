@@ -490,7 +490,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         test_id = self._get_test_id(test)
 
         # Create UUID
-        if uuid := tags.get('test-id', None):
+        if any(uuid := tags.get('test-id', [])):
             id_tag = uuid[0]
             if '#' in id_tag:
                 replaced_placeholder = id_tag.replace('#', str(self._get_ddt_uuid_index(id_tag)))

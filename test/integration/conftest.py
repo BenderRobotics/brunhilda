@@ -87,7 +87,7 @@ def generated_reports(
         unittest.defaultTestLoader._top_level_dir = None
 
         # Create suite
-        runner = BRunhilda()
+        runner = BRunhilda(name='automatic')
         loader = BRunhildaTestLoader()
         suite = loader.discover(head_folder, pattern='test.py')
 
@@ -112,12 +112,15 @@ def generated_reports(
     issues_path = tmp_path / 'issues.html'
     tests_path = tmp_path / 'tests.html'
     features_path = tmp_path / 'features.html'
+    plan_path = tmp_path / 'plan.html'
 
+    reporter.print_test_plan(plan_path)
     reporter.print_issue_list(issues_path)
     reporter.print_test_summary(tests_path)
     reporter.print_feature_summary(features_path)
 
     return {
+        'plan': BeautifulSoup(plan_path.read_text(encoding='utf-8'), 'html.parser'),
         'issues': BeautifulSoup(issues_path.read_text(encoding='utf-8'), 'html.parser'),
         'tests': BeautifulSoup(tests_path.read_text(encoding='utf-8'), 'html.parser'),
         'features': BeautifulSoup(features_path.read_text(encoding='utf-8'), 'html.parser'),

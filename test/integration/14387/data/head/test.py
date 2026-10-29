@@ -41,3 +41,11 @@ class TestCaseB(unittest.TestCase):
         @spec: REQ_G04
         """
         self.assertTrue(True)
+
+    def test_03(self):
+        """
+        @test-id:
+        @name: Verification of logic values related to the main zone
+        @spec: REQ_G04
+        """
+        self.assertTrue(True)

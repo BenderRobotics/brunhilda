@@ -638,6 +638,34 @@
                 ]
             },
             "test_id": "TestCaseB.test_02"
+        },
+        {
+            "case": "TestCaseB",
+            "comment": "",
+            "description": "\n        ",
+            "duration": 0.00010470000052009709,
+            "errors": [],
+            "extra": [],
+            "level": "",
+            "output": ".",
+            "requirements": [
+                "REQ_G04"
+            ],
+            "result": "PASSED",
+            "steps": [],
+            "subtests": [],
+            "tags": {
+                "name": [
+                    "Verification of logic values related to the main zone"
+                ],
+                "spec": [
+                    "REQ_G04"
+                ],
+                "test-id": [
+                    ""
+                ]
+            },
+            "test_id": "TestCaseB.test_03"
         }
     ]
 }

@@ -351,6 +351,20 @@ class TestBRunhildaTestResult:
         test_record = result_instance.results['testcases']['DummyTest']['tests'][0]
         assert test_record['test_uuid'] == expected_uuid
 
+    def test_uuid_with_empty_test_id_tag(self, result_instance, dummy_test_case, mocker):
+        mocker.patch.object(target_module, 'parse_tags', return_value={'test-id': ['']})
+
+        result_instance.startTest(dummy_test_case)
+
+        expected_uuid = 'DummyTest.test_dummy_TestRun'
+        assert result_instance._test_metadata['uuid'].endswith(expected_uuid)
+        assert result_instance._test_metadata['tags']['test-id'] == ['']
+
+        result_instance.stopTest(dummy_test_case)
+
+        test_record = result_instance.results['testcases']['DummyTest']['tests'][0]
+        assert test_record['test_uuid'].endswith(expected_uuid)
+
     def test_uuid_with_ddt_placeholder(self, result_instance, dummy_test_case, mocker):
         mocker.patch.object(target_module, 'parse_tags', return_value={'test-id': ['DDT-#']})
         result_instance.startTest(dummy_test_case)
