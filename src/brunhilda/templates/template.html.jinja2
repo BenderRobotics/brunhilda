@@ -5,6 +5,7 @@
         <title>Test Run Report {% if env_info.name %}[{{ env_info.name }}]{% endif %}</title>
         <meta name="description" content="">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" media="all">
         <style>
             {% include "themes/base.css" %}
         </style>
@@ -31,7 +32,7 @@
 
                     /* E */
                     if (event.which == 69 || event.which == 101) {
-                        selector = ".test--errored";
+                        selector = ".test--errored, .test--has-warning";
                     }
                     /* P */
                     else if (event.which == 80 || event.which == 112) {
@@ -204,9 +205,15 @@
 
                             {% for test in testcase.tests %}
                             {% set count.value = count.value + 1 %}
-                            <div class="test test--{{ test.result|lower|replace(' ', '-') }}" id="{{ test.test_uuid }}" result-nth="{{count.value}}">
+                            <div class="test test--{{ test.result|lower|replace(' ', '-') }}{% if Flag.ROOT_FAILURE_MASKS_SUBTEST_ERROR in test.flags %} test--has-warning{% endif %}" id="{{ test.test_uuid }}" result-nth="{{count.value}}">
                                 <label class="test__header" for="test_expand.{{ test.test_uuid }}">
-                                    <span class="test__result">{{ test.result|lower }}</span>
+                                    {% if Flag.ROOT_FAILURE_MASKS_SUBTEST_ERROR in test.flags %}
+                                    <span class="test__result indicative_situation">{{ test.result|capitalize }}
+                                        <i class="fa-solid fa-triangle-exclamation subtest-warning-icon" title="Warning: Contains errored sub-test"></i>
+                                    </span>
+                                    {% else %}
+                                    <span class="test__result">{{ test.result|capitalize }}</span>
+                                    {% endif %}
                                     <span class="test__name">
                                         <strong>{{ test.name }}</strong>
                                         {% if test.subtests %}({{ test.subtests|length }} sub-tests

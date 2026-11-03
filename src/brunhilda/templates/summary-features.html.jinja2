@@ -251,7 +251,11 @@
                                                         {% endif %}
                                                     {% endfor %}
 
-                                                    <button type="button" class="collapsible">{{ test_group[0] | e | replace('_', '_<wbr>') | safe  }} ({{ test_cases_ok.value }}/{{ feature.links[link][test_group].tests|length }} tests)</button>
+                                                    <button type="button" class="collapsible">{{ test_group[0] | e | replace('_', '_<wbr>') | safe  }} ({{ test_cases_ok.value }}/{{ feature.links[link][test_group].tests|length }} tests)
+                                                    {% if Flag.ROOT_FAILURE_MASKS_SUBTEST_ERROR in feature.links[link][test_group].get('flags', []) %}
+                                                        <i class="fa-solid fa-triangle-exclamation subtest-warning-icon" title="Warning: Contains errored sub-test"></i>
+                                                    {% endif %}
+                                                    </button>
                                                     <div class="collapsible__content">
                                                     <ul>
                                                     {% for test_case in feature.links[link][test_group].tests %}

@@ -133,6 +133,9 @@
                     {% else %}
                             <a>{{ test_case.result }}</a>
                     {% endif %}
+                    {% if Flag.ROOT_FAILURE_MASKS_SUBTEST_ERROR in test_case.flags %}
+                        <i class="fa-solid fa-triangle-exclamation subtest-warning-icon" title="Warning: Contains errored sub-test"></i>
+                    {% endif %}
                 </td>
             {% endif %}
 

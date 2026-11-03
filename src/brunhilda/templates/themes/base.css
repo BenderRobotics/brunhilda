@@ -1547,3 +1547,21 @@ ol.lowerroman {
     line-height: 1.5 !important;
     pointer-events: none !important; /* Fix for bugging pie chart tooltip */
 }
+
+
+/**************************************/
+/* Indicative situation style */
+
+.subtest-warning-icon {
+    display: inline-block;
+    margin-left: 0.5rem;
+    font-size: 1.2em;
+    vertical-align: middle;
+    cursor: help;
+    color: var(--color--error);
+}
+
+.indicative_situation {
+    display: flex !important;
+    align-items: center;
+}

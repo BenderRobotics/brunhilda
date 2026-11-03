@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum, auto
 
 from typing_extensions import Self
 
@@ -21,6 +22,15 @@ Result = Literal[
     'NOT-COVERED',
     'OUT-OF-SCOPE',
 ]
+
+
+class Flag(Enum):
+    """
+    Extra markers stored with a test in the json/yaml output and shown in the HTML reports.
+    """
+
+    #: Root assertion failed (result FAILED) after at least one sub-test ERRORED, so the ERRORED is hidden.
+    ROOT_FAILURE_MASKS_SUBTEST_ERROR = auto()
 
 
 @dataclass(eq=True, unsafe_hash=True)

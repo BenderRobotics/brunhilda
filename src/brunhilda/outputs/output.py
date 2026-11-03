@@ -6,6 +6,7 @@ import urllib.parse
 
 import jinja2
 
+from ..data import Flag
 from ..rel_path import rel_path
 
 
@@ -51,4 +52,5 @@ class Output:
         template.globals['join_path'] = os.path.join  # pass func short-hand for path join func
         template.globals['dir_path'] = os.path.dirname  # pass func short-hand for dirname func
         template.globals['quote'] = _quote_path
+        template.globals['Flag'] = Flag
         return template

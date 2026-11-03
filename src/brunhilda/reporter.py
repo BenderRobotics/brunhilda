@@ -13,7 +13,7 @@ from natsort import natsorted
 
 from brunhilda.outputs.html_result_output import HtmlResultOutput
 
-from .data import Summary
+from .data import Flag, Summary
 from .outputs.html_feature_summary_output import HtmlFeatureSummaryOutput
 from .outputs.html_index_output import HtmlIndexOutput
 from .outputs.html_issue_list_output import HtmlIssueListOutput
@@ -78,7 +78,7 @@ class Reporter:
 
             return content
 
-    def justify_tests(self) -> None:  # noqa: PLR0912
+    def justify_tests(self) -> None:  # noqa: PLR0912, PLR0915
         """
         Updates loaded test with justifications.
 
@@ -92,6 +92,8 @@ class Reporter:
         if (self._issues is not None) and (self._tests is not None):
             for tests in self._tests.values():
                 for test in tests:
+                    test_flags = test.get('flags', [])
+                    test_issues = []
                     # list of justifications - there can be several failures in one test
                     justifications = []
                     # list of dict containing bug ID, bug comment, (sub)test result, issue list link
@@ -111,6 +113,8 @@ class Reporter:
                         ):
                             if issue['test'] != test['test_id']:
                                 continue
+
+                            test_issues.append(issue)
 
                             justified = issue['justified'].lower().strip() == 'yes'
                             justifications.append(justified)
@@ -155,7 +159,16 @@ class Reporter:
                     if test['comment']:
                         test['test_comment'] = test['comment']
 
-                    if test['subtests']:
+                    if Flag.ROOT_FAILURE_MASKS_SUBTEST_ERROR in test_flags:
+                        # Remove flag and reevaluate overall result by subtests results if all root issues are justified
+                        all_root_issues_justified = all(
+                            i['justified'].lower().strip() == 'yes' for i in test_issues if i['sub-test'] is None
+                        )
+                        if all_root_issues_justified:
+                            test['flags'].remove(Flag.ROOT_FAILURE_MASKS_SUBTEST_ERROR)
+                            subtest_results = [str(st.get('result')) for st in test['subtests']]
+                            test['result'] = evaluate_result(subtest_results)
+                    elif test['subtests']:
                         subtest_results = [str(st.get('result')) for st in test['subtests']]
                         test['result'] = evaluate_result(subtest_results)
                     elif justifications and all(justifications):
@@ -290,6 +303,9 @@ class Reporter:
                 # Backward compatibility (EMPTY result was replaced by NOT-EXECUTED)
                 if test['result'] == 'EMPTY':
                     test['result'] = 'NOT-EXECUTED'
+
+                # Map flags to ENUM value
+                test['flags'] = [Flag[item.split('.', 1)[-1]] for item in test['flags']] if 'flags' in test else []
 
             self._tests[path] = tests_list
 

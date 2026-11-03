@@ -6,7 +6,7 @@ from typing import Callable
 
 from tqdm import tqdm
 
-from ..data import RequirementsResultSummary
+from ..data import Flag, RequirementsResultSummary
 from ..policies import CoveragePolicy, evaluate_result
 from .html_output import HtmlOutput
 
@@ -206,6 +206,7 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
                                                     'level': test['level'],
                                                     'results': [],
                                                     'seen_tests': set(),
+                                                    'flags': [],
                                                 }
 
                                             if self._covers_param(test, parameter, params[parameter]):
@@ -227,6 +228,7 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
                                                 'level': test['level'],
                                                 'results': [],
                                                 'seen_tests': set(),
+                                                'flags': [],
                                             }
 
                                         test_case = copy(test)
@@ -272,9 +274,16 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
                             if not test_group_dict['tests'] and len(entry['links'][link]) > 1:
                                 del entry['links'][link][test_group]
                             elif test_group_dict['results']:
-                                test_group_dict['result'] = evaluate_result(
-                                    test_group_dict['results'], evaluation_policy
-                                )
+                                if any(
+                                    Flag.ROOT_FAILURE_MASKS_SUBTEST_ERROR in t['flags']
+                                    for t in test_group_dict['tests']
+                                ):
+                                    test_group_dict['result'] = 'FAILED'
+                                    test_group_dict['flags'].append(Flag.ROOT_FAILURE_MASKS_SUBTEST_ERROR)
+                                else:
+                                    test_group_dict['result'] = evaluate_result(
+                                        test_group_dict['results'], evaluation_policy
+                                    )
 
                     pbar.update(1)
 

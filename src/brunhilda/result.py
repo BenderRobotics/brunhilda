@@ -22,7 +22,7 @@ import yaml
 from PIL import Image
 from typing_extensions import override
 
-from .data import Result, Summary
+from .data import Flag, Result, Summary
 from .parser import parse_description, parse_requirements, parse_steps, parse_tags
 from .rel_path import rel_path
 
@@ -506,7 +506,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         super().startTest(test)
 
     @override
-    def stopTest(self, test: unittest.TestCase):  # noqa: PLR0912
+    def stopTest(self, test: unittest.TestCase):  # noqa: PLR0912, PLR0915
         """
         This method is called after execution of the given test
 
@@ -554,6 +554,11 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         test_time = self.test_execution_time
         self._process_test_extra(test, test_id)
 
+        # Propagate info that normal assertion overwrites ERRORED subtest
+        has_subtest_error = any(st.get('result') == ERRORED for st in self.subtests)
+        subtest_error_overwritten = self._last_result == FAILED and has_subtest_error
+        flags = [Flag.ROOT_FAILURE_MASKS_SUBTEST_ERROR] if subtest_error_overwritten else []
+
         self.results['testcases'][testcase_name]['time'] = self.suite_execution_time
         self.results['testcases'][testcase_name]['tests'].append(
             {
@@ -570,6 +575,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'output': output,
                 'errors': self._errors_strings,
                 'extra': cast(Any, test).extra,
+                'flags': flags,
             }
         )
 
@@ -604,6 +610,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             output=output,
             error_strings=self._errors_strings,
             extra=cast(Any, test).extra,
+            flags=flags,
         )
 
     @override
@@ -882,6 +889,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         output: str = '',
         error_strings: list[str] = [],
         extra: Any = None,
+        flags: list[Flag] = [],
     ):
         """
         Adds executed test to the trace record
@@ -920,6 +928,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'output': output,
                 'errors': error_strings,
                 'extra': extra,
+                'flags': flags,
             }
         )
 
