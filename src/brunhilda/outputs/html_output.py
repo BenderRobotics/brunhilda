@@ -50,7 +50,9 @@ class HtmlOutput(Output):
             lines = description.split('\n')
             indent = len(lines[0]) - len(lines[0].lstrip())  # number of spaces from the left
             lines = [line.rstrip() for line in lines]  # cut out trailing spaces
-            lines = [line[indent:] for line in lines]  # cut out leading spaces
+            lines = [
+                line[min(indent, len(line) - len(line.lstrip())) :] for line in lines
+            ]  # cut out leading whitespaces
             description = '\n'.join(lines)  # join to string again
             description = description.replace('–', '-')  # TODO - use &ndash to be correct
             description = description.replace(' *.', r' \*.')

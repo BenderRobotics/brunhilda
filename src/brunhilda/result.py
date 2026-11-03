@@ -569,7 +569,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'name': test._testMethodName,
                 'time': test_time,
                 'description': parse_description(test._testMethodDoc),
-                'steps': parse_steps(cast(Any, test).steps, test._testMethodDoc),
+                'steps': parse_steps(cast(Any, test).steps, test._testMethodDoc, uuid),
                 'tags': test_tags,
                 'result': self._last_result,
                 'output': output,
@@ -907,7 +907,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         :param extra: extra test result data (text, image reference)
         """
         requirements = parse_requirements(description)
-        steps = parse_steps(test_steps, description)
+        steps = parse_steps(test_steps, description, uuid)
         description = parse_description(description)
 
         self._requirements.update(requirements)

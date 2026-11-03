@@ -1,4 +1,6 @@
-from brunhilda.parser import parse_description, parse_requirements, parse_steps, parse_tags
+import warnings
+
+from brunhilda.parser import StepFormattingWarning, parse_description, parse_requirements, parse_steps, parse_tags
 
 # --- Tests parse_steps ---
 
@@ -131,7 +133,11 @@ def test_parse_steps_multiple_digits():
     steps = parse_steps([], description)
     assert len(steps) == 2
     assert steps[0]['number'] == 10
+    assert steps[0]['description'] == '          Step 10'
+    assert steps[0]['expectation'] == '          Expectation 10'
     assert steps[1]['number'] == 123
+    assert steps[1]['description'] == '           Step 123'
+    assert steps[1]['expectation'] == '           Expectation 123'
 
 
 def test_parse_steps_messy_indentation():
@@ -170,6 +176,81 @@ def test_parse_steps_text_before_first_step():
     assert len(steps) == 1
     assert steps[0]['number'] == 1
     assert '         Step 1' == steps[0]['description']
+
+
+def test_steps_without_space_after_greater_than():
+    """Verify that steps and expectations without space after '>' are parsed correctly."""
+    docstring = """
+    @steps
+    1) >Step without space
+       >Expectation without space
+    2)>Step without space around greater than
+      >Expectation
+    @endsteps
+    """
+    steps = parse_steps([], docstring, test_id='test_no_space')
+
+    assert len(steps) == 2
+    assert steps[0]['number'] == 1
+    assert 'Step without space' in steps[0]['description']
+    assert 'Expectation without space' in steps[0]['expectation']
+
+    assert steps[1]['number'] == 2
+    assert 'Step without space around greater than' in steps[1]['description']
+    assert 'Expectation' in steps[1]['expectation']
+
+
+def test_imperfectly_indented_steps_should_work():
+    """
+    Verify that steps with non-matching indentation (e.g. 8 spaces vs 9/10 columns)
+    parse successfully without throwing an exception or dropping characters.
+    """
+    docstring = """
+    @steps
+    1) > Step 1
+        Another row of step1.
+       > Exp 1
+    10) > Step 1
+        Another row of step1.
+       > Exp 1
+    @endsteps
+    """
+    steps = parse_steps([], docstring, test_id='test_imperfect_indent')
+
+    assert len(steps) == 2
+
+    assert steps[0]['number'] == 1
+    assert 'Step 1' in steps[0]['description']
+    assert 'Another row of step1.' in steps[0]['description']
+    assert 'Exp 1' in steps[0]['expectation']
+
+    assert steps[1]['number'] == 10
+    assert 'Step 1' in steps[1]['description']
+    assert 'Another row of step1.' in steps[1]['description']
+    assert 'Exp 1' in steps[1]['expectation']
+
+
+def test_warning_emitted_on_badly_formatted_indentation():
+    """Verify that a warning is emitted with test ID and step number when indentation is suspicious."""
+    docstring = """
+    @steps
+    1) > Step 1
+      Badly indented line starting too far left
+       > Exp 1
+    @endsteps
+    """
+    with warnings.catch_warnings(record=True) as recorded_warnings:
+        warnings.simplefilter('always')
+        steps = parse_steps([], docstring, test_id='TC_WARN_01')
+
+        assert len(steps) == 1
+        assert 'Badly indented line' in steps[0]['description']
+
+        formatting_warnings = [w for w in recorded_warnings if issubclass(w.category, StepFormattingWarning)]
+        assert len(formatting_warnings) >= 1
+        msg = str(formatting_warnings[0].message)
+        assert 'TC_WARN_01' in msg
+        assert 'step 1' in msg
 
 
 # --- Tests parse_tags ---

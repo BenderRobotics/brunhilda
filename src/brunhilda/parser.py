@@ -1,7 +1,12 @@
 from __future__ import annotations
 
 import re
+import warnings
 from typing import Any
+
+
+class StepFormattingWarning(UserWarning):
+    """Warning issued when a test step line has invalid or suspicious indentation."""
 
 
 def parse_tags(description: str) -> dict[str, list[str] | str]:
@@ -60,26 +65,31 @@ def parse_requirements(description: str) -> list[str]:
     return specs
 
 
-def parse_steps(test_steps: list[dict[str, Any]], description: str) -> list[dict[str, Any]]:  # noqa: PLR0912
+def parse_steps(test_steps: list[dict[str, Any]], description: str, test_id: str = 'unknown') -> list[dict[str, Any]]:  # noqa: PLR0912, PLR0915
     """
     Extracts test description without tags from the docstring.
 
     :param test_steps: list of executed steps
     :param description: test description (docstring)
+    :param test_id: test ID used for possible error message
     :return: list of parsed test steps enriched with execution results.
     """
     steps = []
     steps_active = False
     step_description_active = False
     step = None
-    reg_step_description = re.compile(r'^\s*(?P<num>\d+)\)\s*>')
-    reg_step_expectation = re.compile(r'^\s*>')
+
+    reg_step_description = re.compile(r'^\s*(?P<num>\d+)\)\s*>\s*')
+    reg_step_expectation = re.compile(r'^\s*>\s*')
+    expected_indent = 0
 
     if description and isinstance(description, str):
         for line in description.splitlines():
-            if line.strip().startswith('@steps'):
+            stripped = line.strip()
+
+            if stripped.startswith('@steps'):
                 steps_active = True
-            elif line.strip().startswith('@endsteps'):
+            elif stripped.startswith('@endsteps'):
                 steps_active = False
             elif steps_active:
                 # check if line stars with "1) >" (or other number)
@@ -87,28 +97,40 @@ def parse_steps(test_steps: list[dict[str, Any]], description: str) -> list[dict
                     if step:
                         steps.append(step)
 
-                    step = {'number': 0, 'description': '', 'expectation': ''}
-                    step['number'] = int(match_desc.group('num'))
+                    step = {
+                        'number': int(match_desc.group('num')),
+                        'description': '',
+                        'expectation': '',
+                        'result': '',
+                        'comment': '',
+                        'obtained': '',
+                    }
                     dynamic_spaces = ' ' * len(match_desc.group(0))
                     step['description'] = reg_step_description.sub(dynamic_spaces, line)
-                    step['expectation'] = ''
-                    step['result'] = ''
-                    step['comment'] = ''
-                    step['obtained'] = ''
                     step_description_active = True
+                    expected_indent = len(match_desc.group(0))
+
                 # this will happen only for invalid input, but cover the option to prevent errors
                 elif step is None:
-                    ...
+                    continue
+
                 # check if line stars with "  >"
                 elif match_exp := reg_step_expectation.match(line):
                     step_description_active = False
                     dynamic_spaces = ' ' * len(match_exp.group(0))
                     step['expectation'] = reg_step_expectation.sub(dynamic_spaces, line)
+                    expected_indent = len(match_exp.group(0))
+
                 # if still in description, append to description
                 elif step_description_active:
+                    if stripped:  # Ignore empty rows
+                        _check_step_indent(line, expected_indent, test_id, step['number'], 'description')
                     step['description'] = str(step['description']) + '\n' + line
+
                 # otherwise append to expectation
                 elif step:
+                    if stripped:  # Ignore empty rows
+                        _check_step_indent(line, expected_indent, test_id, step['number'], 'expectation')
                     step['expectation'] = str(step['expectation']) + '\n' + line
     if step:
         steps.append(step)
@@ -147,3 +169,23 @@ def parse_description(description: str | None) -> str:
                 block_active = False
 
     return '\n'.join(lines)
+
+
+def _check_step_indent(line, expected_indent, test_id, step_number, part) -> None:
+    """
+    Warn if a step continuation line starts left of the step text column.
+
+    :param line: docstring line to check
+    :param expected_indent: column where the step text (after `N) >` or `>`) starts
+    :param test_id: test ID shown in the warning
+    :param step_number: step number shown in the warning
+    :param part: `'description'` or `'expectation'`, shown in the warning
+    """
+    line_indent = len(line) - len(line.lstrip())
+    if line_indent < expected_indent:
+        warnings.warn(
+            f'Badly formatted step in test "{test_id}", step {step_number} ({part}): '
+            f'line starts at column {line_indent}, but expected column >= {expected_indent}. '
+            f'Line content: {line.strip()!r}',
+            category=StepFormattingWarning,
+        )

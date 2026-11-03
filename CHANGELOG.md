@@ -10,6 +10,7 @@
 - Add support for group priority evaluation using parenthesis in tag filtering (refs [#14944](https://redmine.benderrobotics.com/issues/14944))
 - Add visualisation for situations where test with subtest also uses normal assertion and overall result isn't based on subtests results (refs [#14214](https://redmine.benderrobotics.com/issues/14214))
 - Add EXPECTED-FAILURE and UNEXPECTED-SUCCESS results to issues output and list of issues report (refs [#14930](https://redmine.benderrobotics.com/issues/14930))
+- Add `StepFormattingWarning` for test step lines indented left of the step text (refs [#14941](https://redmine.benderrobotics.com/issues/14941))
 
 ### 🐛 Fixed
 
