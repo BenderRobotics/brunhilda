@@ -41,119 +41,63 @@
         {% set ns = namespace(test_id='') %}
 
         {% for path, report in reports.items() %}
-            {% set ns.test_id = '' %}
-            {% for issue in report.errors %}
-                {% if ns.test_id != issue.test_uuid %}
-                    {% if ns.test_id != '' %}
-                </tbody>
-                    {% endif %}
-                    {% set ns.test_id = issue.test_uuid %}
-                <tbody id="{{ issue.test_uuid }}">
-                {% endif %}
-                {% if issue.justified|lower == 'yes' %}
-                    {% set class_justification = 'issue--justified' %}
-                {% else %}
-                    {% set class_justification = 'issue--not-justified' %}
-                {% endif %}
-                {% if report.run.level in test_plan_paths: %}
-                    {% set test_plan_path = test_plan_paths[report.run.level] %}
-                {% else %}
-                    {% set test_plan_path = test_plan_paths['_'] %}
-                {% endif %}
-                    <tr class="{{ class_justification }}" {% if issue['subtest_uuid'] %}id="{{ issue['subtest_uuid'] }}"{% endif %}>
-                        <td>{{ report.run.dut }}</td>
-                        <td>{{ report.run.level }}</td>
-                        <td><a href="{{ test_plan_path }}#{{ issue.test_uuid }}">{{ issue['sub-test'] or issue.test }}</a></td>
-                        <td><ul>
-                            {% for spec in issue.tags.spec%}
-                            <li>{{ spec }}</li>
-                            {% endfor %}
-                        </ul></td>
-                        <td>
-                        {% if issue.html_report_path != "" %}
-                            <a href="{{ issue.html_report_path }}#{{ issue.test_uuid }}">ERROR</a>
-                        {% else %}
-                            ERROR
+            {% for key, label in [('errors', 'ERROR'), ('failures', 'FAIL'), ('expected_failures', 'EXPECTED-FAILURE'), ('unexpected_successes', 'UNEXPECTED-SUCCESS')] %}
+                {% set ns.test_id = '' %}
+                {% for issue in report[key] %}
+                    {% if ns.test_id != issue.test_uuid %}
+                        {% if ns.test_id != '' %}
+                    </tbody>
                         {% endif %}
-                        </td>
-                        <td class="issues-table__message" colspan="{{ 1 if issue.extra else 2 }}">
-                            <pre>{{ issue.message }}</pre>
-                        </td>
-                {% if issue.extra %}
-                        <td class="issues-table__extra">
-                        {% for extra in issue.extra %}
-                            {% if extra.type.startswith('image/') %}
-                            <p><img class="issue__extra__image" src="data:{{extra.type}};base64,{{extra.value}}" /></p>
-                            {% elif extra.type == 'image-reference' %}
-                            <p><img class="issue__extra__image" src="{{ rel_path(document_path, join_path(dir_path(path), quote(extra.value))) }}" /></p>
+                        {% set ns.test_id = issue.test_uuid %}
+                    <tbody id="{{ issue.test_uuid }}">
+                    {% endif %}
+                    {% if issue.justified|lower == 'yes' %}
+                        {% set class_justification = 'issue--justified' %}
+                    {% else %}
+                        {% set class_justification = 'issue--not-justified' %}
+                    {% endif %}
+                    {% if report.run.level in test_plan_paths: %}
+                        {% set test_plan_path = test_plan_paths[report.run.level] %}
+                    {% else %}
+                        {% set test_plan_path = test_plan_paths['_'] %}
+                    {% endif %}
+                        <tr class="{{ class_justification }}" {% if issue['subtest_uuid'] %}id="{{ issue['subtest_uuid'] }}"{% endif %}>
+                            <td>{{ report.run.dut }}</td>
+                            <td>{{ report.run.level }}</td>
+                            <td><a href="{{ test_plan_path }}#{{ issue.test_uuid }}">{{ issue['sub-test'] or issue.test }}</a></td>
+                            <td><ul>
+                                {% for spec in issue.tags.spec%}
+                                <li>{{ spec }}</li>
+                                {% endfor %}
+                            </ul></td>
+                            <td>
+                            {% if issue.html_report_path != "" %}
+                                <a href="{{ issue.html_report_path }}#{{ issue.test_uuid }}">{{ label }}</a>
                             {% else %}
-                            <pre class="issue__extra__text">{{ extra.value }}</pre>
+                                {{ label }}
                             {% endif %}
-                        {% endfor %}
-                        </td>
-                {% endif %}
-                        <td>{{ issue.get("bug_html_link", issue['bug-id']) }}</td>
-                        <td>{{ issue.justified }}</td>
-                        <td>{{ issue.comment }}</td>
-                    </tr>
-            {% endfor %}
-
-            {% set ns.test_id = '' %}
-
-            {% for issue in report.failures %}
-                {% if ns.test_id != issue.test_uuid %}
-                    {% if ns.test_id != '' %}
-                </tbody>
-                    {% endif %}
-                    {% set ns.test_id = issue.test_uuid %}
-                <tbody id="{{ issue.test_uuid }}">
-                {% endif %}
-                {% if issue.justified|lower == 'yes' %}
-                    {% set class_justification = 'issue--justified' %}
-                {% else %}
-                    {% set class_justification = 'issue--not-justified' %}
-                {% endif %}
-                {% if report.run.level in test_plan_paths: %}
-                    {% set test_plan_path = test_plan_paths[report.run.level] %}
-                {% else %}
-                    {% set test_plan_path = test_plan_paths['_'] %}
-                {% endif %}
-                    <tr class="{{ class_justification }}" {% if issue['subtest_uuid'] %}id="{{ issue['subtest_uuid'] }}"{% endif %}>
-                        <td>{{ report.run.dut }}</td>
-                        <td>{{ report.run.level }}</td>
-                        <td><a href="{{ test_plan_path }}#{{ issue.test_uuid }}">{{ issue['sub-test'] or issue.test }}</a></td>
-                        <td><ul>
-                            {% for spec in issue.tags.spec%}
-                            <li>{{ spec }}</li>
-                            {% endfor %}
-                        </ul></td>
-                        <td>
-                        {% if issue.html_report_path != "" %}
-                            <a href="{{ issue.html_report_path }}#{{ issue.test_uuid }}">FAIL</a>
-                        {% else %}
-                            FAIL
-                        {% endif %}
-                        </td>
-                        <td class="issues-table__message" colspan="{{ 1 if issue.extra else 2 }}">
-                            <pre>{{ issue.message }}</pre>
-                        </td>
+                            </td>
+                            <td class="issues-table__message" colspan="{{ 1 if issue.extra else 2 }}">
+                                <pre>{{ issue.message }}</pre>
+                            </td>
                     {% if issue.extra %}
-                        <td class="issues-table__extra">
-                        {% for extra in issue.extra %}
-                            {% if extra.type.startswith('image/') %}
-                            <p><img class="issue__extra__image" src="data:{{extra.type}};base64,{{extra.value}}" /></p>
-                            {% elif extra.type == 'image-reference' %}
-                            <p><img class="issue__extra__image" src="{{ rel_path(document_path, join_path(dir_path(path), quote(extra.value))) }}" /></p>
-                            {% else %}
-                            <pre class="issue__extra__text">{{ extra.value }}</pre>
-                            {% endif %}
-                        {% endfor %}
-                        </td>
+                            <td class="issues-table__extra">
+                            {% for extra in issue.extra %}
+                                {% if extra.type.startswith('image/') %}
+                                <p><img class="issue__extra__image" src="data:{{extra.type}};base64,{{extra.value}}" /></p>
+                                {% elif extra.type == 'image-reference' %}
+                                <p><img class="issue__extra__image" src="{{ rel_path(document_path, join_path(dir_path(path), quote(extra.value))) }}" /></p>
+                                {% else %}
+                                <pre class="issue__extra__text">{{ extra.value }}</pre>
+                                {% endif %}
+                            {% endfor %}
+                            </td>
                     {% endif %}
-                        <td>{{ issue.get("bug_html_link", issue['bug-id']) }}</td>
-                        <td>{{ issue.justified }}</td>
-                        <td>{{ issue.comment }}</td>
-                    </tr>
+                            <td>{{ issue.get("bug_html_link", issue['bug-id']) }}</td>
+                            <td>{{ issue.justified }}</td>
+                            <td>{{ issue.comment }}</td>
+                        </tr>
+                {% endfor %}
             {% endfor %}
         {% endfor %}
                 </tbody>

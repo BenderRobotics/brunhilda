@@ -259,6 +259,8 @@ def test_load_issues_newline_update(reporter):
                     'test_uuid': 'TestCase1.test12_system',
                 },
             ],
+            'expected_failures': [],
+            'unexpected_successes': [],
             'run': {'level': 'system'},
         }
 
@@ -515,6 +517,8 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'extra': [],
                 },
             ],
+            'unexpected_successes': [],
+            'expected_failures': [],
         }
     }
 
@@ -602,6 +606,8 @@ def test_justify_tests_generates_bug_html(reporter):
                     'extra': [],
                 }
             ],
+            'unexpected_successes': [],
+            'expected_failures': [],
         }
     }
 

@@ -736,6 +736,14 @@ input.test__expander:checked+.test__detail {
     color: var(--color--error);
 }
 
+.test__steps__result--unexpected-success {
+    color: var(--color--unexpected-success);
+}
+
+.test__steps__result--expected-failure {
+    color: var(--color--expected-failure);
+}
+
 .test__steps__result--not-executed {
     color: var(--color--not-executed);
 }
@@ -792,6 +800,14 @@ input.test__expander:checked+.test__detail {
 
 .subtest--justified {
     background-color: var(--color--justified-bg);
+}
+
+.subtest--unexpected-success {
+    background-color: var(--color--unexpected-success-bg);
+}
+
+.subtest--expected-failure {
+    background-color: var(--color--expected-failure-bg);
 }
 
 .subtest__extra__image {

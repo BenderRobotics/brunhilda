@@ -1,3 +1,4 @@
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -119,9 +120,14 @@ def generated_reports(
     reporter.print_test_summary(tests_path)
     reporter.print_feature_summary(features_path)
 
+    issues_json_file = folder / 'issues.json'
+    tests_json_file = folder / 'tests.json'
+
     return {
         'plan': BeautifulSoup(plan_path.read_text(encoding='utf-8'), 'html.parser'),
         'issues': BeautifulSoup(issues_path.read_text(encoding='utf-8'), 'html.parser'),
         'tests': BeautifulSoup(tests_path.read_text(encoding='utf-8'), 'html.parser'),
         'features': BeautifulSoup(features_path.read_text(encoding='utf-8'), 'html.parser'),
+        'issues_json': json.loads(issues_json_file.read_text(encoding='utf-8')) if issues_json_file.is_file() else {},
+        'tests_json': json.loads(tests_json_file.read_text(encoding='utf-8')) if tests_json_file.is_file() else {},
     }

@@ -380,3 +380,79 @@ class TestBRunhildaTestResult:
         result_instance.startTest(dummy_test_case)
         assert result_instance._test_metadata['tags']['test-id'] == ['OTHER-1']
         result_instance.stopTest(dummy_test_case)
+
+    @pytest.mark.parametrize(
+        ('exc', 'expected_comment'),
+        [
+            (AssertionError('1 != 2 : message'), 'message'),
+            (AssertionError('False is not true : the condition does not apply'), 'the condition does not apply'),
+            (AssertionError('native assert failed'), 'native assert failed'),
+            (AssertionError("'aaa' != 'bbb'\n- aaa\n+ bbb\n : diff in text"), 'diff in text'),
+            (AssertionError(''), ''),
+            (
+                AssertionError("'AA : BB' != 'BB : AA' : this is some message : containing colon"),
+                "BB' != 'BB : AA' : this is some message : containing colon",
+            ),
+        ],
+    )
+    def test_extract_assertion_comment(self, result_instance, exc, expected_comment):
+        """Verify extraction of clean message from various AssertionError formats."""
+        err = (type(exc), exc, None)
+        assert result_instance._extract_assertion_comment(err) == expected_comment
+
+    @pytest.mark.parametrize(
+        'invalid_err',
+        [
+            None,
+            (),
+            (AssertionError, None, None),
+        ],
+    )
+    def test_extract_assertion_comment_edge_cases(self, result_instance, invalid_err):
+        """Verify resistance to empty and invalid err inputs."""
+        assert result_instance._extract_assertion_comment(invalid_err) == ''
+
+    def test_add_expected_failure_with_comment(self, result_instance, dummy_test_case):
+        """Verify saving of extracted message."""
+        result_instance.startTest(dummy_test_case)
+
+        expected_msg = 'message'
+        try:
+            dummy_test_case.assertEqual(1, 2, expected_msg)  # noqa: PT009
+        except AssertionError:
+            err = sys.exc_info()
+            result_instance.addExpectedFailure(dummy_test_case, err)
+
+        result_instance.stopTest(dummy_test_case)
+
+        assert len(result_instance._issues['expected_failures']) == 1
+        issue = result_instance._issues['expected_failures'][0]
+
+        assert issue['comment'] == expected_msg
+        assert issue['test'] == result_instance._test_metadata['test_id']
+        assert 'AssertionError' in issue['message']
+        assert result_instance._last_result == target_module.EXPECTED_FAILURE
+
+    def test_add_unexpected_success(self, result_instance, dummy_test_case):
+        """Verify adding unexpected success and populating the issue record."""
+        result_instance.startTest(dummy_test_case)
+        result_instance.addUnexpectedSuccess(dummy_test_case)
+        result_instance.stopTest(dummy_test_case)
+
+        assert len(result_instance._issues['unexpected_successes']) == 1
+        issue = result_instance._issues['unexpected_successes'][0]
+
+        assert issue['test'] == result_instance._test_metadata['test_id']
+        assert issue['test_uuid'] == result_instance._test_metadata['uuid']
+        assert issue['sub-test'] is None
+        assert issue['result'] == target_module.UNEXPECTED_SUCCESS
+        assert issue['message'] == 'Test is expected to fail, but it unexpectedly succeeded.'
+        assert issue['extra'] == dummy_test_case.extra
+        assert issue['tags'] == result_instance._test_metadata['tags']
+        assert issue['comment'] == ''
+        assert issue['bug-id'] == ''
+        assert issue['justified'] == ''
+
+        assert result_instance._last_result == target_module.UNEXPECTED_SUCCESS
+        stats = result_instance.results['testcases']['DummyTest']
+        assert stats['unexpected_successes'] == 1

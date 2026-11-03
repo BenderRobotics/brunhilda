@@ -128,7 +128,7 @@ The report is structured as a detailed table where each row represents a specifi
 - **Device under test**: Specifies which hardware or environment instance (DUT) the failure occurred on.
 - **Test ID / Name**: Provides a link to the test definition in the [Test Plan](#test-plan).
 - **Requirements**: Lists all project requirements linked to the failing test.
-- **Result**: Shows the outcome (FAIL or ERROR) and provides a direct link to that specific execution in the [Test Run Report](#test-run-report).
+- **Result**: Shows the outcome (FAIL, ERROR, EXPECTED-FAILURE and UNEXPECTED-SUCCESS) and provides a direct link to that specific execution in the [Test Run Report](#test-run-report).
 - **Message**: Displays the technical Traceback. This shows exactly which line of code triggered the failure and the specific error type (e.g., ZeroDivisionError or AssertionError).
 - **Extra**: Houses contextual evidence. This often includes screenshots captured at the moment of failure and captured data structures (dictionaries or lists).
 

@@ -260,7 +260,7 @@
                                                         {% else %}
                                                             {% set test_plan_path = test_plan_paths['_'] %}
                                                         {% endif %}
-                                                        {% if test_case.result|lower == 'failed' or test_case.result|lower == 'errored' or test_case.result|lower == 'justified' %}
+                                                        {% if test_case.result|lower in ['failed', 'errored', 'justified', 'expected-failure', 'unexpected-success'] %}
                                                             {% if test_case.issues_details|length == 1 %}
                                                                 {% set issue_link = test_case.issues_details[0]['link'] %}
                                                             {% else %}
@@ -279,9 +279,9 @@
                                                             {% elif test_case.result|lower == 'errored' %}
                                                                 <a href="{{ issue_list_path }}#{{ issue_link }}"><i class="fa-solid fa-triangle-exclamation fa-fw test__steps__result__icon test__steps__result--errored" title="errored"></i></a>
                                                             {% elif test_case.result|lower == 'expected-failure' %}
-                                                               <i class="fa-solid fa-person-digging fa-fw test__steps__result__icon test__steps__result--expected-failure" title="expected-failure"></i>
+                                                               <a href="{{ issue_list_path }}#{{ issue_link }}"><i class="fa-solid fa-person-digging fa-fw test__steps__result__icon test__steps__result--expected-failure" title="expected-failure"></i></a>
                                                             {% elif test_case.result|lower == 'unexpected-success' %}
-                                                                <i class="fa-solid fa-triangle-exclamation fa-fw test__steps__result__icon test__steps__result--unexpected-success" title="unexpected-success"></i>
+                                                                <a href="{{ issue_list_path }}#{{ issue_link }}"><i class="fa-solid fa-bug fa-fw test__steps__result__icon test__steps__result--unexpected-success" title="unexpected-success"></i></a>
                                                             {% elif test_case.result|lower == 'not-executed' %}
                                                                 <i class="fa-solid fa-minus-circle fa-fw test__steps__result__icon test__steps__result--not-executed" title="not-executed"></i>
                                                             {% else %}

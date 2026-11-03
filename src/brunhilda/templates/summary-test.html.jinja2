@@ -111,7 +111,7 @@
         {# Rowspan calculation#}
         {% set issue_count = test_case.issues_details | length %}
         {% set has_test_comment = 1 if 'test_comment' in test_case else 0 %}
-        {% set has_issue_link = test_case.result in ('ERRORED', 'FAILED', 'JUSTIFIED') %}
+        {% set has_issue_link = test_case.result in ('ERRORED', 'FAILED', 'JUSTIFIED', 'UNEXPECTED-SUCCESS', 'EXPECTED-FAILURE') %}
         {% set total_rows = [issue_count + has_test_comment, 1] | max %}
 
         {% for i in range(total_rows) %}
@@ -152,6 +152,12 @@
                     {% elif test_case.issues_details[i]['result'] == 'JUSTIFIED' %}
                         {% set subtest_class = "subtest--justified" %}
                         {% set link_icon = '<i class="fa-solid fa-magnifying-glass test__steps__result--justified" title="justified' ~ subtest_params ~ '"></i>' %}
+                    {% elif test_case.issues_details[i]['result'] == 'EXPECTED-FAILURE' %}
+                        {% set subtest_class = "subtest--expected-failure" %}
+                        {% set link_icon = '<i class="fa-solid fa-person-digging test__steps__result--expected-failure" title="expected-failure' ~ subtest_params ~ '"></i>' %}
+                    {% elif test_case.issues_details[i]['result'] == 'UNEXPECTED-SUCCESS' %}
+                        {% set subtest_class = "subtest--unexpected-success" %}
+                        {% set link_icon = '<i class="fa-solid fa-bug test__steps__result--unexpected-success" title="unexpected-success' ~ subtest_params ~ '"></i>' %}
                     {% else %}
                         {% set subtest_class = "" %}
                         {% set link_icon = '<i class="fa-regular fa-circle-question test__steps__result--failed" title="unknown' ~ subtest_params ~ '"></i>' %}

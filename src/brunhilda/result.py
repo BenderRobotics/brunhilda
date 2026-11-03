@@ -212,7 +212,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         }
         self._requirements.clear()
         self._tests.clear()
-        self._issues = {'errors': [], 'failures': [], 'run': {}}
+        self._issues = {'errors': [], 'failures': [], 'expected_failures': [], 'unexpected_successes': [], 'run': {}}
         self._summary = Summary()
         self._last_result = NOT_EXECUTED
         self.run_start_timestamp = datetime.datetime.now()
@@ -800,6 +800,23 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         :param err: test error
         """
         super().addExpectedFailure(test, err)
+
+        test_id = self._test_metadata['test_id']
+
+        self._issues['expected_failures'].append(
+            {
+                'test': test_id,
+                'test_uuid': self._test_metadata['uuid'],
+                'sub-test': None,
+                'result': EXPECTED_FAILURE,
+                'message': self._format_exc_info(err, test),
+                'extra': cast(Any, test).extra,
+                'bug-id': '',
+                'comment': self._extract_assertion_comment(err),
+                'justified': '',
+                'tags': self._test_metadata['tags'],
+            }
+        )
         self._errors_strings.append(self._format_exc_info(err, test))
         self._last_result = EXPECTED_FAILURE
 
@@ -811,7 +828,44 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         :param test: unexpectly succeeded test
         """
         super().addUnexpectedSuccess(test)
+
+        test_id = self._test_metadata['test_id']
+
+        self._issues['unexpected_successes'].append(
+            {
+                'test': test_id,
+                'test_uuid': self._test_metadata['uuid'],
+                'sub-test': None,
+                'result': UNEXPECTED_SUCCESS,
+                'message': 'Test is expected to fail, but it unexpectedly succeeded.',
+                'extra': cast(Any, test).extra,
+                'bug-id': '',
+                'comment': '',
+                'justified': '',
+                'tags': self._test_metadata['tags'],
+            }
+        )
+
         self._last_result = UNEXPECTED_SUCCESS
+
+    def _extract_assertion_comment(self, err) -> str:
+        """
+        Extract user comment from an exception raised in an `@expectedFailure` test.
+
+        :param err: exception info tuple ``(type, value, traceback)`` as passed by unittest
+        :return: user message, or the whole exception text if there is no separator
+        """
+        if not err or len(err) < 2 or err[1] is None:  # noqa: PLR2004
+            return ''
+
+        exc_value = err[1]
+        err_str = str(exc_value).strip()
+
+        if ' : ' in err_str:
+            return err_str.split(' : ', 1)[1].strip()
+
+        # Fallback for native Python assert: assert a == b, "comment"
+        return err_str
 
     def _record(  # noqa: PLR0913
         self,

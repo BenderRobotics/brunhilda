@@ -8,6 +8,7 @@
 - Integrate type check to CI using `ty`, use `ruff` as a pre-commit linter (refs [#14864](https://redmine.benderrobotics.com/issues/14864))
 - Add support for using enum as a subtest parameter (refs [#14865](https://redmine.benderrobotics.com/issues/14865))
 - Add support for group priority evaluation using parenthesis in tag filtering (refs [#14944](https://redmine.benderrobotics.com/issues/14944))
+- Add EXPECTED-FAILURE and UNEXPECTED-SUCCESS results to issues output and list of issues report (refs [#14930](https://redmine.benderrobotics.com/issues/14930))
 
 ### 🐛 Fixed
 

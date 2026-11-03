@@ -791,3 +791,8 @@ reviewed:
 text: |
   As a User, I want a BRunhilda to support a doorstop requirements, so that I can nicely publish requirements links with individual tests.
 ```
+
+## Suggestions
+
+> [!WARNING]
+> Please avoid combining the `@unittest.expectedFailure` decorator with subtests. It leads to unexpected test results in reports, because the test is handled as a single test.

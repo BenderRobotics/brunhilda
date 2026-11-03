@@ -103,7 +103,12 @@ class Reporter:
 
                         consumed_subtest_indices = set()  # tracker for used subtest indices (used for <= v2.8.1)
 
-                        for issue in issues['errors'] + issues['failures']:
+                        for issue in (
+                            issues['errors']
+                            + issues['failures']
+                            + issues['expected_failures']
+                            + issues['unexpected_successes']
+                        ):
                             if issue['test'] != test['test_id']:
                                 continue
 
@@ -309,8 +314,16 @@ class Reporter:
             path = str(path)  # noqa: PLW2901
             issues = self._load(path)
 
+            # Backward compatibility, since v2.10 EXPECTED FAILURE and UNEXPECTED SUCCESS results are part of issues
+            if 'expected_failures' not in issues:
+                issues['expected_failures'] = []
+            if 'unexpected_successes' not in issues:
+                issues['unexpected_successes'] = []
+
             # Update issues comment newline symbols
-            for issue in issues['errors'] + issues['failures']:
+            for issue in (
+                issues['errors'] + issues['failures'] + issues['expected_failures'] + issues['unexpected_successes']
+            ):
                 if '\n' in issue['comment']:
                     # Comment in yaml is written in double quotes
                     issue['comment'] = issue['comment'].replace('\n', '<br />')
@@ -510,7 +523,7 @@ class Reporter:
                 )
 
         for file_issues in self._issues.values():
-            for result in ('errors', 'failures'):
+            for result in ('errors', 'failures', 'expected_failures', 'unexpected_successes'):
                 for issue in file_issues[result]:
                     issue['html_report_path'] = test_name_to_html_report_path[issue['test_uuid']]
 
