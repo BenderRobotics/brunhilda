@@ -13,6 +13,7 @@
 - Add `StepFormattingWarning` for test step lines indented left of the step text (refs [#14941](https://redmine.benderrobotics.com/issues/14941))
 - Add handling and visualization of multiple executions of one test (refs [#14216](https://redmine.benderrobotics.com/issues/14216))
 - Add a border highlight to the issue targeted by the URL fragment in the issue list
+- Add `angle-down` icon to collapsible test button in Features Summary report (refs [#15055](https://redmine.benderrobotics.com/issues/15055))
 
 ### 🐛 Fixed
 

@@ -1187,6 +1187,17 @@ ol.lowerroman {
     overflow: hidden;
 }
 
+/* Style the toggle arrow icon and animate its rotation */
+.collapsible .fa-angle-down {
+    margin-left: 0.35em;
+    transition: transform 0.2s ease;
+}
+
+/* Rotate the arrow icon upward when the collapsible content is expanded */
+.collapsible--active .fa-angle-down {
+    transform: rotate(180deg);
+}
+
 .toc-right {
     position: fixed;
     right: 0;
