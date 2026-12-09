@@ -1,6 +1,6 @@
 # Brunhilda project changelog
 
-## 2.10.0 (2026-xx-xx)
+## 2.10.0 (2026-12-09)
 
 ### 🪄 Added
 
