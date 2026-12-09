@@ -3,6 +3,7 @@ from __future__ import annotations
 import configparser
 import os
 import re
+from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Sequence, overload
@@ -41,10 +42,12 @@ class Reporter:
         self._features: dict | None = None
         self._issue_list_path: str | None = None
         self._feature_list_path: str | None = None
+        self._test_summary_path: str | None = None
         self._test_plan_paths = {'_': ''}
         self._user_data = user_data
         self._justification_executed = False
         self._bug_trackers: list[dict] = []
+        self._tests_with_multiple_execution: set[str] = set()
 
     def _load(self, path: str | Path) -> dict:
         """
@@ -88,6 +91,7 @@ class Reporter:
             - v2.9.0+: matches subtests directly using the unique `num` key.
             - <= v2.8.1: falls back to first-unconsumed order matching.
         """
+        test_ids = set()
         # link with justification taken from issues
         if (self._issues is not None) and (self._tests is not None):
             for tests in self._tests.values():
@@ -112,6 +116,11 @@ class Reporter:
                             + issues['unexpected_successes']
                         ):
                             if issue['test'] != test['test_id']:
+                                continue
+
+                            # If the test has an execution ID, check that it matches the issue's execution ID
+                            # ('' is the default value for artifacts created before v2.10.0)
+                            if test['execution_id'] != '' and issue['execution_id'] != test['execution_id']:
                                 continue
 
                             test_issues.append(issue)
@@ -176,7 +185,67 @@ class Reporter:
 
                     test['issues_details'] = issues_details
 
+                    # Two executions of same tests
+                    if test['test_uuid'] in test_ids:
+                        self._tests_with_multiple_execution.add(test['test_uuid'])
+
+                    test_ids.add(test['test_uuid'])
+
+            self._handle_multiple_executions()
             self._justification_executed = True
+
+    def _handle_multiple_executions(self) -> None:
+        """
+        Handle overall result of tests with multiple executions and update issue anchors.
+        """
+        if not self._tests_with_multiple_execution:
+            return
+
+        all_tests = [test for tests in self._tests.values() for test in tests]
+        for multiple_executed_test_uuid in self._tests_with_multiple_execution:
+            multiple_executed_tests = [t for t in all_tests if t['test_uuid'] == multiple_executed_test_uuid]
+            executions = []
+
+            # Use copy of first test as a root
+            root_test = deepcopy(multiple_executed_tests[0])
+            root_test['flags'].append(Flag.MULTIPLE_TEST_EXECUTIONS)
+            root_test['issues_details'] = []
+            root_test['subtests'] = []
+
+            # Hide all tests and add their issues to root test issues
+            for test in multiple_executed_tests:
+                test['flags'].append(Flag.HIDDEN)
+                test['flags'].append(Flag.MULTIPLE_TEST_EXECUTIONS)
+                for detail in test['issues_details']:
+                    detail['link'] = detail['link'] + test['execution_id']
+                    root_test['issues_details'].append(detail)
+                executions.append(test)
+                for subtest in test['subtests']:
+                    subtest_ = deepcopy(subtest)
+                    subtest_['execution_id'] = test['execution_id']
+                    root_test['subtests'].append(subtest_)
+
+            # NOT-EXECUTED (dry run) executions say nothing about the result, _strict_policy would make them PASSED
+            executed_results = [test['result'] for test in executions if test['result'] != 'NOT-EXECUTED']
+            root_test['result'] = (
+                evaluate_result(executed_results, CoveragePolicy.STRICT) if executed_results else 'NOT-EXECUTED'
+            )
+            root_test['executions'] = executions
+
+            if 'multiple_executed_tests' not in self._tests:
+                self._tests['multiple_executed_tests'] = []
+
+            self._tests['multiple_executed_tests'].append(root_test)
+
+        # uuid is same for all executions, we need to use execution id to distinguish issues
+        categories = ('errors', 'failures', 'expected_failures', 'unexpected_successes')
+        for file_issues in self._issues.values():
+            for category in categories:
+                for issue in file_issues.get(category, []):
+                    if issue.get('test_uuid') in self._tests_with_multiple_execution:
+                        exec_id = issue.get('execution_id', '')
+                        uuid = issue.get('subtest_uuid', issue.get('test_uuid'))
+                        issue['anchor'] = f'{uuid}{exec_id}'
 
     def _apply_bugtraq(self, text: str) -> str:
         """
@@ -282,14 +351,18 @@ class Reporter:
             report_path = str(args[i + 1] if i + 1 < len(args) else '')
 
             tests_list = self._load(path)
+            execution_id = ''
 
             # Backward compatibility (old test artifacts were containing list of test result directly,
             # now is the list wrapped as a 'tests' key dict value)
             if 'tests' in tests_list:
+                # Execution ID was added in v2.10.0, keep backward compatibility using empty string as a default value.
+                execution_id = tests_list.get('run', {}).get('execution-id', '')
                 tests_list = tests_list['tests']
 
             for test in tests_list:
                 test['html_report_path'] = report_path
+                test['execution_id'] = execution_id
 
                 # Backward compatibility (since v2.10.0 `test_uuid` is the unique identifier)
                 if 'test_uuid' not in test:
@@ -336,10 +409,14 @@ class Reporter:
             if 'unexpected_successes' not in issues:
                 issues['unexpected_successes'] = []
 
+            execution_id = issues['run'].get('execution-id', '')
+
             # Update issues comment newline symbols
             for issue in (
                 issues['errors'] + issues['failures'] + issues['expected_failures'] + issues['unexpected_successes']
             ):
+                issue['execution_id'] = execution_id
+
                 if '\n' in issue['comment']:
                     # Comment in yaml is written in double quotes
                     issue['comment'] = issue['comment'].replace('\n', '<br />')
@@ -482,6 +559,9 @@ class Reporter:
 
         for test_run in testsuite.values():
             for test in test_run:
+                if Flag.HIDDEN in test['flags']:
+                    continue
+
                 level = test['level']
                 result = test['result'].strip().upper()
                 summary.results += result
@@ -530,18 +610,26 @@ class Reporter:
         """
         Add key with test result html report path to every issue dict
         """
-        test_name_to_html_report_path = {}
-        for tests in self._tests.values():
+        test_to_html_report_path = {}
+        fallback_to_html_report_path = {}
+
+        for source_key, tests in self._tests.items():
+            if source_key == 'multiple_executed_tests':
+                continue
+
             for test in tests:
                 report_path = test['html_report_path']
-                test_name_to_html_report_path[test['test_uuid']] = (
-                    rel_path(self._issue_list_path, report_path) if report_path != '' else ''  # ty: ignore[invalid-argument-type]
-                )
+                relative_path = rel_path(self._issue_list_path, report_path) if report_path != '' else ''  # ty: ignore[invalid-argument-type]
+                test_to_html_report_path[(test['test_uuid'], test.get('execution_id', ''))] = relative_path
+                fallback_to_html_report_path[test['test_uuid']] = relative_path
 
         for file_issues in self._issues.values():
             for result in ('errors', 'failures', 'expected_failures', 'unexpected_successes'):
                 for issue in file_issues[result]:
-                    issue['html_report_path'] = test_name_to_html_report_path[issue['test_uuid']]
+                    key = (issue['test_uuid'], issue.get('execution_id', ''))
+                    issue['html_report_path'] = test_to_html_report_path.get(
+                        key, fallback_to_html_report_path.get(issue['test_uuid'], '')
+                    )
 
     def print_requirements_summary(
         self,
@@ -629,23 +717,32 @@ class Reporter:
         print('... creating test summary')
 
         path = str(path)
+        self._test_summary_path = path
         formater = HtmlTestSummaryOutput(preamble=preamble)
         issue_list_path = rel_path(path, self._issue_list_path) if (self._issue_list_path is not None) else None
         test_plan_paths = {level: rel_path(path, plan_path) for level, plan_path in self._test_plan_paths.items()}
 
+        def _update_test_paths(test_data: dict) -> dict:
+            updated = {
+                **test_data,
+                'html_report_path': rel_path(path, test_data['html_report_path'])
+                if test_data.get('html_report_path')
+                else '',
+            }
+            if 'executions' in test_data:
+                updated['executions'] = [
+                    {
+                        **exec_test,
+                        'html_report_path': rel_path(str(path), exec_test['html_report_path'])
+                        if exec_test.get('html_report_path')
+                        else '',
+                    }
+                    for exec_test in test_data['executions']
+                ]
+            return updated
+
         # Update path to test run report to relative one
-        updated_tests = {
-            k: [
-                {
-                    **test,
-                    'html_report_path': rel_path(path, test['html_report_path'])
-                    if test['html_report_path'] != ''
-                    else '',
-                }
-                for test in tests
-            ]
-            for k, tests in self._tests.items()
-        }
+        updated_tests = {k: [_update_test_paths(test) for test in tests] for k, tests in self._tests.items()}
 
         output = formater.print(
             name=name,
@@ -742,6 +839,9 @@ class Reporter:
         print('... creating feature summary')
 
         issue_list_path = rel_path(str(path), self._issue_list_path) if (self._issue_list_path is not None) else None
+        test_summary_path = (
+            rel_path(str(path), self._test_summary_path) if (self._test_summary_path is not None) else None
+        )
         path = str(path)
         self._feature_list_path = path
         formater = HtmlFeatureSummaryOutput(preamble=preamble, path=path)
@@ -752,6 +852,7 @@ class Reporter:
             testsuite=self._tests,
             test_plan_paths=test_plan_paths,
             issue_list_path=issue_list_path,
+            test_summary_path=test_summary_path,
             evaluation_policy=evaluation_policy,
             disable_progress_bars=disable_progress_bars,
         )
@@ -866,6 +967,7 @@ class Reporter:
 
             test_obj = {
                 'name': test.get('test_id', 'unknown').split('.')[-1],
+                'test_uuid': test.get('test_uuid', ''),
                 'result': raw_res,
                 'time': test.get('duration', 0.0),
                 'skip_reason': test.get('comment')[0] if raw_res == 'SKIPPED' and test.get('comment') else '',
@@ -875,6 +977,7 @@ class Reporter:
                 'output': test.get('output', ''),
                 'errors': test.get('errors', []),
                 'extra': test.get('extra', []),
+                'flags': test.get('flags', []),
             }
 
             if test_obj['subtests']:

@@ -25,6 +25,7 @@ from typing_extensions import override
 from .data import Flag, Result, Summary
 from .parser import parse_description, parse_requirements, parse_steps, parse_tags
 from .rel_path import rel_path
+from .util.id_generator import generate_execution_id
 
 try:
     from .__version__ import version as brunhilda_version
@@ -145,6 +146,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
         user_data: dict[str, Any] | None = None,
         *,
         durations: int | None = None,
+        execution_id: str | None = None,
     ):
         if sys.version_info >= (3, 12):
             super().__init__(stream, descriptions, verbosity, durations=durations)
@@ -168,6 +170,9 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             'hostname': socket.gethostname(),
             'name': self._name,
         }
+        if execution_id is None:
+            execution_id = generate_execution_id()
+        self._execution_id: str = execution_id
         self._ddt_counter: dict[str, Any] = {'last_uuid': '', 'index': 1}
         self._test_metadata: dict[str, Any] = {}
         self._clean()
@@ -1009,6 +1014,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
             'level': self._name,
             'dut': self._dut,
             'brunhilda-version': brunhilda_version,
+            'execution-id': self._execution_id,
         }
 
         issues = self._issues_relative_to(filename)
@@ -1041,6 +1047,7 @@ class BRunhildaTestResult(unittest.runner.TextTestResult):
                 'dut': self._dut,
                 'env-info': self._env_info,
                 'brunhilda-version': brunhilda_version,
+                'execution-id': self._execution_id,
             },
             'test-cases': test_cases,
         }

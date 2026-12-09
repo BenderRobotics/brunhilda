@@ -3,7 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Callable
 
-from ..data import RequirementsResultSummary, Summary
+from ..data import Flag, RequirementsResultSummary, Summary
 from ..policies import CoveragePolicy, evaluate_result
 from .html_output import HtmlOutput
 
@@ -53,6 +53,9 @@ class HtmlReqSummaryOutput(HtmlOutput):
 
             for test_run in testsuite.values():
                 for test in test_run:
+                    if Flag.HIDDEN in test['flags']:
+                        continue
+
                     if ('requirements' in test) and (requirement in test['requirements']):
                         req_tests_results.append(test['result'])
                         level = test['level']

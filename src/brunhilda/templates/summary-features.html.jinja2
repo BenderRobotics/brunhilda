@@ -10,26 +10,6 @@
     {% include "themes/base.css" %}
     </style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" media="all">
-    <script src="https://code.jquery.com/jquery-3.4.1.slim.js"></script>
-    <script>
-        $(document).ready(function() {
-            var coll = document.getElementsByClassName("collapsible");
-            var i;
-
-            for (i = 0; i < coll.length; i++) {
-            coll[i].addEventListener("click", function() {
-                this.classList.toggle("collapsible--active");
-                var content = this.nextElementSibling;
-                if (content.style.display === "block") {
-                    content.style.display = "none";
-                }
-                else {
-                    content.style.display = "block";
-                }
-            });
-            }
-        });
-    </script>
 </head>
 
 <body>
@@ -272,24 +252,38 @@
                                                             {% endif %}
                                                         {% endif %}
                                                         <li>
-                                                            {% if test_case.result|lower == 'passed' %}
-                                                                <i class="fa-solid fa-check fa-fw test__steps__result__icon test__steps__result--passed" title="passed"></i>
-                                                            {% elif test_case.result|lower == 'justified' %}
-                                                               <a href="{{ issue_list_path }}#{{ issue_link }}"><i class="fa-solid fa-magnifying-glass fa-fw test__steps__result__icon test__steps__result--justified" title="justified"></i></a>
-                                                            {% elif test_case.result|lower == 'failed' %}
-                                                                <a href="{{ issue_list_path }}#{{ issue_link }}"><i class="fa-regular fa-circle-xmark fa-fw test__steps__result__icon test__steps__result--failed" title="failed"></i></a>
-                                                            {% elif test_case.result|lower == 'skipped' %}
-                                                                <i class="fa-solid fa-forward-step fa-fw test__steps__result__icon test__steps__result--skipped" title="skipped"></i>
-                                                            {% elif test_case.result|lower == 'errored' %}
-                                                                <a href="{{ issue_list_path }}#{{ issue_link }}"><i class="fa-solid fa-triangle-exclamation fa-fw test__steps__result__icon test__steps__result--errored" title="errored"></i></a>
-                                                            {% elif test_case.result|lower == 'expected-failure' %}
-                                                               <a href="{{ issue_list_path }}#{{ issue_link }}"><i class="fa-solid fa-person-digging fa-fw test__steps__result__icon test__steps__result--expected-failure" title="expected-failure"></i></a>
-                                                            {% elif test_case.result|lower == 'unexpected-success' %}
-                                                                <a href="{{ issue_list_path }}#{{ issue_link }}"><i class="fa-solid fa-bug fa-fw test__steps__result__icon test__steps__result--unexpected-success" title="unexpected-success"></i></a>
-                                                            {% elif test_case.result|lower == 'not-executed' %}
-                                                                <i class="fa-solid fa-minus-circle fa-fw test__steps__result__icon test__steps__result--not-executed" title="not-executed"></i>
+                                                            {% set result_icons = {
+                                                                'passed': 'fa-solid fa-check',
+                                                                'justified': 'fa-solid fa-magnifying-glass',
+                                                                'failed': 'fa-regular fa-circle-xmark',
+                                                                'skipped': 'fa-solid fa-forward-step',
+                                                                'errored': 'fa-solid fa-triangle-exclamation',
+                                                                'expected-failure': 'fa-solid fa-person-digging',
+                                                                'unexpected-success': 'fa-solid fa-bug',
+                                                                'not-executed': 'fa-solid fa-minus-circle',
+                                                            } %}
+                                                            {% set issue_results = ('justified', 'failed', 'errored', 'expected-failure', 'unexpected-success') %}
+                                                            {% set result = test_case.result|lower %}
+
+                                                            {% if result in result_icons %}
+                                                                {% set icon -%}
+                                                                    <i class="{{ result_icons[result] }} fa-fw test__steps__result__icon test__steps__result--{{ result }}" title="{{ result }}"></i>
+                                                                {%- endset %}
+                                                                {% if Flag.MULTIPLE_TEST_EXECUTIONS in test_case.flags and test_summary_path %}
+                                                                    {% set link = test_summary_path ~ '#' ~ test_case.test_id %}
+                                                                {% elif result in issue_results %}
+                                                                    {% set link = issue_list_path ~ '#' ~ issue_link %}
+                                                                {% else %}
+                                                                    {% set link = none %}
+                                                                {% endif %}
+
+                                                                {% if link -%}
+                                                                    <a href="{{ link }}">{{ icon }}</a>
+                                                                {%- else -%}
+                                                                    {{ icon }}
+                                                                {%- endif %}
                                                             {% else %}
-                                                                {{ test_case.result|lower }}
+                                                                {{ result }}
                                                             {% endif %}
                                                             <a href="{{ test_plan_path }}#{{ test_case.test_uuid }}">{{ test_case.test_id | e | replace('_', '_<wbr>') | safe }} {{ test_case.subtest_id }}</a>
                                                         </li>
@@ -327,5 +321,25 @@
             {% endfor %}
         </section>
     </div>
+
+    <script>
+        $(document).ready(function() {
+            var coll = document.getElementsByClassName("collapsible");
+            var i;
+
+            for (i = 0; i < coll.length; i++) {
+            coll[i].addEventListener("click", function() {
+                this.classList.toggle("collapsible--active");
+                var content = this.nextElementSibling;
+                if (content.style.display === "block") {
+                    content.style.display = "none";
+                }
+                else {
+                    content.style.display = "block";
+                }
+            });
+            }
+        });
+    </script>
 </body>
 </html>

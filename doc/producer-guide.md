@@ -550,9 +550,10 @@ Reporter instance **doesn't allow** to create reports with just part of the test
 > 5. print justified test record
 > 6. print test plan report,
 > 7. print issues report,
-> 8. print rest of reports,
-> 9. add links to index page,
-> 10. print index.
+> 8. print test summary report,
+> 9. print rest of reports,
+> 10. add links to index page,
+> 11. print index.
 
 ```python
 reporter = brunhilda.reporter.Reporter(

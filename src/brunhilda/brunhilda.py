@@ -12,6 +12,7 @@ from .loader import iter_suite
 from .outputs.html_result_output import HtmlResultOutput
 from .outputs.junit_result_output import JUnitResultOutput
 from .result import NOT_EXECUTED, BRunhildaTestResult
+from .util.id_generator import generate_execution_id
 
 __unittest = True
 
@@ -38,6 +39,7 @@ class BRunhilda(unittest.TextTestRunner):
         dut='',
         extra_data_output='extra',
         user_data: dict[str, str] | None = None,
+        execution_id: str | None = None,
     ):  # ty: ignore[invalid-method-override]
         super().__init__(
             stream=stream,
@@ -51,6 +53,11 @@ class BRunhilda(unittest.TextTestRunner):
         self._dut = dut
         self._user_data = user_data
         self._extra_data_output = extra_data_output
+
+        if execution_id is None:
+            execution_id = generate_execution_id()
+
+        self._execution_id = execution_id
 
     @property
     def name(self) -> str:
@@ -162,6 +169,7 @@ class BRunhilda(unittest.TextTestRunner):
             self._dut,
             extra_data_path=self._extra_data_output,
             user_data=self._user_data,
+            execution_id=self._execution_id,
         )
 
     def save_html_report(self, result: BRunhildaTestResult, output_path: str | Path):

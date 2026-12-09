@@ -49,7 +49,7 @@
                     </tbody>
                         {% endif %}
                         {% set ns.test_id = issue.test_uuid %}
-                    <tbody id="{{ issue.test_uuid }}">
+                    <tbody{% if 'anchor' not in issue %} id="{{ issue.test_uuid }}"{% endif %}>
                     {% endif %}
                     {% if issue.justified|lower == 'yes' %}
                         {% set class_justification = 'issue--justified' %}
@@ -61,7 +61,7 @@
                     {% else %}
                         {% set test_plan_path = test_plan_paths['_'] %}
                     {% endif %}
-                        <tr class="{{ class_justification }}" {% if issue['subtest_uuid'] %}id="{{ issue['subtest_uuid'] }}"{% endif %}>
+                        <tr class="{{ class_justification }}" {% if 'anchor' in issue %}id="{{ issue.anchor }}"{% elif issue['subtest_uuid'] %}id="{{ issue['subtest_uuid'] }}"{% endif %}>
                             <td>{{ report.run.dut }}</td>
                             <td>{{ report.run.level }}</td>
                             <td><a href="{{ test_plan_path }}#{{ issue.test_uuid }}">{{ issue['sub-test'] or issue.test }}</a></td>
@@ -104,6 +104,23 @@
             </table>
         </section>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const table = document.getElementById('issues-table');
+            if (!table) {
+                return;
+            }
+
+            const rawHash = window.location.hash.substring(1);
+            if (!rawHash || rawHash === 'index') return;
+
+            const id = CSS.escape(decodeURIComponent(rawHash));
+            const $target = $(`#issues-table #${id}`);
+
+            $target.addClass('issues-table__anchor_highlight');
+        });
+    </script>
 </body>
 
 </html>

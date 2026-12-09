@@ -31,6 +31,11 @@ class Flag(Enum):
 
     #: Root assertion failed (result FAILED) after at least one sub-test ERRORED, so the ERRORED is hidden.
     ROOT_FAILURE_MASKS_SUBTEST_ERROR = auto()
+    #: Test was executed more than once; set by `Reporter` during justification, do not add manually.
+    MULTIPLE_TEST_EXECUTIONS = auto()
+    #: Single execution merged into a multiple-execution root test and skipped by outputs; set by `Reporter`,
+    #: do not add manually.
+    HIDDEN = auto()
 
 
 @dataclass(eq=True, unsafe_hash=True)

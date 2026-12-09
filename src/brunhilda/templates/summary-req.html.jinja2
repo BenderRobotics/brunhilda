@@ -296,7 +296,18 @@
                                     <td class="req__test-coverage testcase__inner_table__td table__col--cov_p">{{ (100 / requirement.count)|round|int }}</td>
                                     <td class="{{ test_result_class }} req__test-result testcase__inner_table__td table__col--test_result">
                                         <span class="test__result">
-                                    {% if test_case.result not in ('SKIPPED', 'PASSED', 'NOT-EXECUTED') %}
+                                    {% if Flag.MULTIPLE_TEST_EXECUTIONS in test_case.flags %}
+                                        <a>{{ test_case.result }}</a> (
+                                        {%- for exec in test_case.executions -%}
+                                            {%- if exec.result not in ('SKIPPED', 'PASSED', 'NOT-EXECUTED') -%}
+                                                <a href="{{ issue_list_path }}#{{ exec.issues_details[0].link }}">{{ exec.result|lower }}</a>
+                                            {%- else -%}
+                                                <a>{{ exec.result|lower }}</a>
+                                            {%- endif -%}
+                                            {{- ", " if not loop.last else "" -}}
+                                        {%- endfor -%}
+                                        )
+                                    {% elif test_case.result not in ('SKIPPED', 'PASSED', 'NOT-EXECUTED') %}
                                             <a href="{{ issue_list_path }}#{{ test_case.test_uuid }}">{{ test_case.result }}</a>
                                     {% else %}
                                             {{ test_case.result }}

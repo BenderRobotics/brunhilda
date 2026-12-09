@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from ..data import Flag
 from .html_output import HtmlOutput
 
 try:
@@ -32,6 +33,9 @@ class HtmlTestPlanOutput(HtmlOutput):
 
         for tests in testsuite.values():
             for test in tests:
+                if Flag.HIDDEN in test['flags']:
+                    continue
+
                 if (levels is None) or (test['level'] in levels):
                     if 'description' in test:
                         test['description'] = self._format_doc(test['description'])

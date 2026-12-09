@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from ..data import Summary
+from ..data import Flag, Summary
 from .html_output import HtmlOutput
 
 try:
@@ -51,6 +51,9 @@ class HtmlTestSummaryOutput(HtmlOutput):
 
         for tests in testsuite.values():
             for test in tests:
+                if Flag.HIDDEN in test['flags']:
+                    continue
+
                 entries.append(deepcopy(test))
                 if test['subtests']:
                     for subtest in test['subtests']:

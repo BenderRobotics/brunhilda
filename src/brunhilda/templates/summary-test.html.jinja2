@@ -75,7 +75,7 @@
                 <tbody>
 
     {% set ns = namespace(refered_requirements=[]) %}
-    {% for test_case in tests %}
+    {% for test_case in tests if Flag.HIDDEN not in test_case['flags']%}
         {% if test_case.result == "PASSED" -%}
             {% set test_result_class = "test--passed" %}
         {%- elif test_case.result == "SKIPPED" %}
@@ -128,6 +128,17 @@
                 </td>
                 <td class="test__result" rowspan="{{ total_rows }}">
                     {% if test_case.result == 'EMPTY' %}
+                    {% elif Flag.MULTIPLE_TEST_EXECUTIONS in test_case.flags %}
+                        <a>{{ test_case.result }}</a> (
+                        {%- for exec in test_case.executions -%}
+                            {%- if exec.html_report_path != "" -%}
+                                <a href="{{ exec.html_report_path }}#{{ exec.test_uuid }}">{{ exec.result|lower }}</a>
+                            {%- else -%}
+                                <a>{{ exec.result|lower }}</a>
+                            {%- endif -%}
+                            {{- ", " if not loop.last else "" -}}
+                        {%- endfor -%}
+                        )
                     {% elif test_case.html_report_path != "" %}
                         <a href="{{ test_case.html_report_path }}#{{ test_case.test_uuid }}">{{ test_case.result }}</a>
                     {% else %}
@@ -333,6 +344,26 @@
         });
 
         window.addEventListener('resize', updateResizersHeight);
+
+        /* Anchor hash -> Test Name search field */
+        const applyAnchorToFilter = () => {
+            const rawHash = window.location.hash.substring(1);
+            if (!rawHash || rawHash === 'index') {
+                return;
+            }
+
+            const filterInput = document.getElementById('filter');
+            if (!filterInput) {
+                return;
+            }
+
+            filterInput.value = decodeURIComponent(rawHash);
+            filterInput.dispatchEvent(new Event('input', { bubbles: true }));
+            filterInput.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+        };
+
+        applyAnchorToFilter();
+        window.addEventListener('hashchange', applyAnchorToFilter);
         });
     </script>
 </body>

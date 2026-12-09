@@ -4,6 +4,7 @@ from unittest.mock import call, mock_open, patch
 
 import pytest
 
+from brunhilda.data import Flag
 from brunhilda.reporter import Reporter
 
 
@@ -92,6 +93,28 @@ def test_load_tests_multiple(reporter):
         assert reporter._tests['run2.json'][0]['result'] == 'NOT-EXECUTED'
 
 
+def test_load_tests_execution_id(reporter):
+    """Test load_test part where execution ID is added to each test."""
+    path = 'tests/run.json'
+    report = 'reports/run.html'
+
+    mock_test_data = {
+        'tests': [{'test_uuid': 'T1', 'level': 1, 'result': 'PASSED'}],
+        'run': {'execution-id': '2026-11-30T13:58:01.532006+01:00?test-device'},
+    }
+
+    with patch.object(reporter, '_load', return_value=mock_test_data) as mock_load:
+        reporter.load_tests(path, report)
+
+        mock_load.assert_called_once_with(path)
+
+        stored_data = reporter._tests[path]
+        assert len(stored_data) == 1
+        assert stored_data[0]['html_report_path'] == report
+        assert stored_data[0]['test_uuid'] == 'T1'
+        assert stored_data[0]['execution_id'] == '2026-11-30T13:58:01.532006+01:00?test-device'
+
+
 # --- Testing _load datetime parsing ---
 
 
@@ -138,7 +161,7 @@ def test_load_issues_single_path(reporter):
     """Test loading a single issues file input as a string."""
 
     path = 'data/issues.json'
-    mock_data = {'failures': [], 'errors': []}
+    mock_data = {'failures': [], 'errors': [], 'run': {}}
 
     with patch.object(reporter, '_load', return_value=mock_data) as mock_load:
         reporter.load_issues(path)
@@ -204,64 +227,221 @@ def test_load_issues_newline_update(reporter):
 
         assert reporter._issues[path] == {
             'errors': [
-                {'test': 'TestCase1.test01', 'comment': '', 'sub-test': None, 'test_uuid': 'TestCase1.test01_system'},
-                {'test': 'TestCase1.test02', 'comment': '', 'sub-test': None, 'test_uuid': 'TestCase1.test02_system'},
+                {
+                    'test': 'TestCase1.test01',
+                    'comment': '',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test01_system',
+                    'execution_id': '',
+                },
+                {
+                    'test': 'TestCase1.test02',
+                    'comment': '',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test02_system',
+                    'execution_id': '',
+                },
                 {
                     'test': 'TestCase1.test03',
                     'comment': 'First<br />Second',
                     'sub-test': None,
                     'test_uuid': 'TestCase1.test03_system',
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test04',
                     'comment': 'First<br />Second',
                     'sub-test': None,
                     'test_uuid': 'TestCase1.test04_system',
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test05',
                     'comment': 'Normal comment',
                     'sub-test': None,
                     'test_uuid': 'TestCase1.test05_system',
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test06',
                     'comment': 'Normal comment',
                     'sub-test': None,
                     'test_uuid': 'TestCase1.test06_system',
+                    'execution_id': '',
                 },
             ],
             'failures': [
-                {'test': 'TestCase1.test07', 'comment': '', 'sub-test': None, 'test_uuid': 'TestCase1.test07_system'},
-                {'test': 'TestCase1.test08', 'comment': '', 'sub-test': None, 'test_uuid': 'TestCase1.test08_system'},
+                {
+                    'test': 'TestCase1.test07',
+                    'comment': '',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test07_system',
+                    'execution_id': '',
+                },
+                {
+                    'test': 'TestCase1.test08',
+                    'comment': '',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test08_system',
+                    'execution_id': '',
+                },
                 {
                     'test': 'TestCase1.test09',
                     'comment': 'First<br />Second',
                     'sub-test': None,
                     'test_uuid': 'TestCase1.test09_system',
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test10',
                     'comment': 'First<br />Second',
                     'sub-test': None,
                     'test_uuid': 'TestCase1.test10_system',
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test11',
                     'comment': 'Normal comment',
                     'sub-test': None,
                     'test_uuid': 'TestCase1.test11_system',
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test12',
                     'comment': 'Normal comment',
                     'sub-test': None,
                     'test_uuid': 'TestCase1.test12_system',
+                    'execution_id': '',
                 },
             ],
             'expected_failures': [],
             'unexpected_successes': [],
             'run': {'level': 'system'},
+        }
+
+
+def test_load_issues_execution_id(reporter):
+    """Tests load issues part, where execution ID is added to each issue."""
+    data = {
+        'errors': [
+            {'test': 'TestCase1.test01', 'comment': '', 'sub-test': None},
+            {'test': 'TestCase1.test02', 'comment': '', 'sub-test': None},
+            {'test': 'TestCase1.test03', 'comment': 'First\nSecond', 'sub-test': None},
+            {'test': 'TestCase1.test04', 'comment': 'First\nSecond', 'sub-test': None},
+            {'test': 'TestCase1.test05', 'comment': 'Normal comment', 'sub-test': None},
+            {'test': 'TestCase1.test06', 'comment': 'Normal comment', 'sub-test': None},
+        ],
+        'failures': [
+            {'test': 'TestCase1.test07', 'comment': '', 'sub-test': None},
+            {'test': 'TestCase1.test08', 'comment': '', 'sub-test': None},
+            {'test': 'TestCase1.test09', 'comment': 'First\nSecond', 'sub-test': None},
+            {'test': 'TestCase1.test10', 'comment': 'First\nSecond', 'sub-test': None},
+            {'test': 'TestCase1.test11', 'comment': 'Normal comment', 'sub-test': None},
+            {'test': 'TestCase1.test12', 'comment': 'Normal comment', 'sub-test': None},
+        ],
+        'run': {'level': 'system', 'execution-id': '2026-11-30T13:58:01.532006+01:00?test-device'},
+    }
+    path = 'data/issues.json'
+
+    with patch.object(reporter, '_load', return_value=data) as mock_load:
+        reporter.load_issues(path)
+
+        mock_load.assert_called_once_with(path)
+
+        assert path in reporter._issues
+
+        assert reporter._issues[path] == {
+            'errors': [
+                {
+                    'test': 'TestCase1.test01',
+                    'comment': '',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test01_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+                {
+                    'test': 'TestCase1.test02',
+                    'comment': '',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test02_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+                {
+                    'test': 'TestCase1.test03',
+                    'comment': 'First<br />Second',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test03_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+                {
+                    'test': 'TestCase1.test04',
+                    'comment': 'First<br />Second',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test04_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+                {
+                    'test': 'TestCase1.test05',
+                    'comment': 'Normal comment',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test05_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+                {
+                    'test': 'TestCase1.test06',
+                    'comment': 'Normal comment',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test06_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+            ],
+            'failures': [
+                {
+                    'test': 'TestCase1.test07',
+                    'comment': '',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test07_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+                {
+                    'test': 'TestCase1.test08',
+                    'comment': '',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test08_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+                {
+                    'test': 'TestCase1.test09',
+                    'comment': 'First<br />Second',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test09_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+                {
+                    'test': 'TestCase1.test10',
+                    'comment': 'First<br />Second',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test10_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+                {
+                    'test': 'TestCase1.test11',
+                    'comment': 'Normal comment',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test11_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+                {
+                    'test': 'TestCase1.test12',
+                    'comment': 'Normal comment',
+                    'sub-test': None,
+                    'test_uuid': 'TestCase1.test12_system',
+                    'execution_id': '2026-11-30T13:58:01.532006+01:00?test-device',
+                },
+            ],
+            'expected_failures': [],
+            'unexpected_successes': [],
+            'run': {'level': 'system', 'execution-id': '2026-11-30T13:58:01.532006+01:00?test-device'},
         }
 
 
@@ -280,6 +460,7 @@ def _subtest_scenario_tests() -> dict:
                 'bug_id': [],
                 'subtests': [],
                 'tags': {},
+                'execution_id': '',
             },
             {
                 'test_id': 'TestCase1.test_02_subtest',
@@ -315,6 +496,7 @@ def _subtest_scenario_tests() -> dict:
                     },
                 ],
                 'tags': {},
+                'execution_id': '',
             },
             {
                 'test_id': 'TestCase1.test_03_error',
@@ -325,6 +507,7 @@ def _subtest_scenario_tests() -> dict:
                 'bug_id': [],
                 'subtests': [],
                 'tags': {},
+                'execution_id': '',
             },
             {
                 'test_id': 'TestCase1.test_04_subtest',
@@ -360,6 +543,7 @@ def _subtest_scenario_tests() -> dict:
                     },
                 ],
                 'tags': {},
+                'execution_id': '',
             },
             {
                 'test_id': 'TestCase1.test_05',
@@ -395,6 +579,7 @@ def _subtest_scenario_tests() -> dict:
                     },
                 ],
                 'tags': {},
+                'execution_id': '',
             },
         ]
     }
@@ -417,6 +602,7 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'comment': '',
                     'bug-id': '',
                     'extra': [],
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test_04_subtest',
@@ -428,6 +614,7 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'comment': '',
                     'bug-id': '',
                     'extra': [],
+                    'execution_id': '',
                 },
             ],
             'failures': [
@@ -440,6 +627,7 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'comment': 'Known HW error',
                     'bug-id': '123',
                     'extra': [],
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test_02_subtest',
@@ -451,6 +639,7 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'comment': 'Subtest fail',
                     'bug-id': '456',
                     'extra': [],
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test_02_subtest',
@@ -462,6 +651,7 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'comment': '',
                     'bug-id': '321',
                     'extra': [],
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test_03_error',
@@ -472,6 +662,7 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'comment': 'New error',
                     'bug-id': '',
                     'extra': [],
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test_04_subtest',
@@ -483,6 +674,7 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'comment': '',
                     'bug-id': '',
                     'extra': [],
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test_04_subtest',
@@ -494,6 +686,7 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'comment': '',
                     'bug-id': '',
                     'extra': [],
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test_05',
@@ -505,6 +698,7 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'comment': '',
                     'bug-id': '',
                     'extra': [],
+                    'execution_id': '',
                 },
                 {
                     'test': 'TestCase1.test_05',
@@ -515,6 +709,7 @@ def _subtest_scenario_issues(with_num: bool) -> dict:
                     'comment': '',
                     'bug-id': '',
                     'extra': [],
+                    'execution_id': '',
                 },
             ],
             'unexpected_successes': [],
@@ -586,6 +781,7 @@ def test_justify_tests_generates_bug_html(reporter):
                 'bug_id': [],
                 'subtests': [],
                 'tags': {},
+                'execution_id': '',
             }
         ]
     }
@@ -604,6 +800,7 @@ def test_justify_tests_generates_bug_html(reporter):
                     'comment': 'Known issue',
                     'bug-id': '#123',
                     'extra': [],
+                    'execution_id': '',
                 }
             ],
             'unexpected_successes': [],
@@ -745,3 +942,166 @@ def test_apply_bugtraq_with_log_link_regex(reporter):
     )
 
     assert reporter._apply_bugtraq(input_text) == expected_html
+
+
+@pytest.mark.parametrize(
+    ('execution_results', 'expected_result'),
+    [
+        # Same results
+        (['PASSED', 'PASSED'], 'PASSED'),
+        (['FAILED', 'FAILED'], 'FAILED'),
+        (['ERRORED', 'ERRORED'], 'ERRORED'),
+        (['SKIPPED', 'SKIPPED'], 'SKIPPED'),
+        (['EXPECTED-FAILURE', 'EXPECTED-FAILURE'], 'EXPECTED-FAILURE'),
+        (['NOT-EXECUTED', 'NOT-EXECUTED'], 'NOT-EXECUTED'),
+        # Priority by CoveragePolicy.STRICT
+        (['PASSED', 'FAILED'], 'FAILED'),
+        (['FAILED', 'ERRORED'], 'ERRORED'),
+        (['FAILED', 'UNEXPECTED-SUCCESS'], 'UNEXPECTED-SUCCESS'),
+        (['UNEXPECTED-SUCCESS', 'ERRORED'], 'ERRORED'),
+        (['PASSED', 'JUSTIFIED'], 'JUSTIFIED'),
+        (['SKIPPED', 'PASSED'], 'PASSED'),
+        (['SKIPPED', 'JUSTIFIED'], 'JUSTIFIED'),
+        (['EXPECTED-FAILURE', 'PASSED'], 'PASSED'),
+        # NOT-EXECUTED (dry run) executions are ignored if a real run exists
+        (['NOT-EXECUTED', 'PASSED'], 'PASSED'),
+        (['NOT-EXECUTED', 'FAILED'], 'FAILED'),
+        (['NOT-EXECUTED', 'SKIPPED'], 'SKIPPED'),
+        # More than 2 executions
+        (['PASSED', 'JUSTIFIED', 'FAILED'], 'FAILED'),
+        (['PASSED', 'NOT-EXECUTED', 'JUSTIFIED'], 'JUSTIFIED'),
+    ],
+)
+def test_handle_multiple_executions_results(reporter, execution_results, expected_result):
+    """
+    Test that _handle_multiple_executions sets strict-policy root result (ignoring NOT-EXECUTED when a real run exists)
+    and HIDDEN/MULTIPLE_TEST_EXECUTIONS flags.
+    """
+    reporter._tests = {'tests.json': []}
+    reporter._tests_with_multiple_execution = {'t01'}
+
+    for i, res in enumerate(execution_results):
+        reporter._tests['tests.json'].append(
+            {
+                'test_id': 'TestCase1.test_01',
+                'test_uuid': 't01',
+                'level': 'system',
+                'result': res,
+                'comment': '',
+                'bug_id': [],
+                'subtests': [],
+                'tags': {},
+                'execution_id': f'_exec{i}',
+                'flags': [],
+                'issues_details': [],
+            }
+        )
+
+    reporter._handle_multiple_executions()
+
+    root_tests = reporter._tests['multiple_executed_tests']
+    assert len(root_tests) == 1
+
+    root_test = root_tests[0]
+    assert root_test['result'] == expected_result
+    assert Flag.MULTIPLE_TEST_EXECUTIONS in root_test['flags']
+    assert Flag.HIDDEN not in root_test['flags']
+    assert len(root_test['executions']) == len(execution_results)
+
+    # All original executions must be HIDDEN and marked by MULTIPLE_TEST_EXECUTIONS
+    for orig_test in reporter._tests['tests.json']:
+        assert Flag.HIDDEN in orig_test['flags']
+        assert Flag.MULTIPLE_TEST_EXECUTIONS in orig_test['flags']
+
+
+def test_handle_multiple_executions_merges_subtests_and_updates_issues(reporter):
+    """
+    Test that _handle_multiple_executions merges subtests and issues_details onto root_test (with execution_id)
+    and sets issue anchors without mutating originals or single-run tests.
+    """
+    reporter._tests_with_multiple_execution = {'t01'}
+    reporter._tests = {
+        'run1.json': [
+            {
+                'test_id': 'TestCase1.test_01',
+                'test_uuid': 't01',
+                'level': 'system',
+                'result': 'FAILED',
+                'execution_id': '_run1',
+                'flags': [],
+                'subtests': [{'subtest_uuid': 'st01', 'result': 'FAILED'}],
+                'issues_details': [{'link': 'st01', 'result': 'FAILED'}],
+            },
+            # Test with one execution - cannot be touched
+            {
+                'test_id': 'TestCase1.test_single',
+                'test_uuid': 't_single',
+                'level': 'system',
+                'result': 'PASSED',
+                'execution_id': '_run1',
+                'flags': [],
+                'subtests': [],
+                'issues_details': [],
+            },
+        ],
+        'run2.json': [
+            {
+                'test_id': 'TestCase1.test_01',
+                'test_uuid': 't01',
+                'level': 'system',
+                'result': 'ERRORED',
+                'execution_id': '_run2',
+                'flags': [],
+                'subtests': [{'subtest_uuid': 'st01', 'result': 'PASSED'}],
+                'issues_details': [{'link': 't01', 'result': 'ERRORED'}],
+            }
+        ],
+    }
+    reporter._issues = {
+        'issues1.json': {
+            'failures': [{'test_uuid': 't01', 'subtest_uuid': 'st01', 'execution_id': '_run1'}],
+            'errors': [{'test_uuid': 't_single', 'execution_id': '_run1'}],
+        },
+        'issues2.json': {
+            'errors': [{'test_uuid': 't01', 'execution_id': '_run2'}],
+        },
+    }
+
+    reporter._handle_multiple_executions()
+
+    root_test = reporter._tests['multiple_executed_tests'][0]
+
+    # Final result from FAILED + ERRORED
+    assert root_test['result'] == 'ERRORED'
+
+    # Subtests from all runs must be copied to root_test with filled execution_id
+    assert len(root_test['subtests']) == 2
+    assert root_test['subtests'][0]['execution_id'] == '_run1'
+    assert root_test['subtests'][1]['execution_id'] == '_run2'
+    assert 'execution_id' not in reporter._tests['run1.json'][0]['subtests'][0]  # deepcopy check
+
+    # issues_details are merged and have updated link and execution_id
+    assert [d['link'] for d in root_test['issues_details']] == ['st01_run1', 't01_run2']
+
+    # Issues in self._issues have anchor
+    assert reporter._issues['issues1.json']['failures'][0]['anchor'] == 'st01_run1'
+    assert reporter._issues['issues2.json']['errors'][0]['anchor'] == 't01_run2'
+
+    # Single-execution test and its issues are unchanged
+    single_test = reporter._tests['run1.json'][1]
+    assert single_test['flags'] == []
+    assert 'anchor' not in reporter._issues['issues1.json']['errors'][0]
+
+
+def test_handle_multiple_executions_noop_when_empty(reporter):
+    """
+    Test that _handle_multiple_executions is a no-op when _tests_with_multiple_execution is empty,
+    leaving _tests and test flags unchanged.
+    """
+    reporter._tests = {'tests.json': [{'test_uuid': 't01', 'flags': []}]}
+    reporter._tests_with_multiple_execution = set()
+
+    reporter._handle_multiple_executions()
+
+    assert 'multiple_executed_tests' not in reporter._tests
+    assert reporter._tests['tests.json'][0]['flags'] == []

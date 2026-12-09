@@ -52,6 +52,9 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
         ) as pbar:
             for test_run in testsuite.values():
                 for test in test_run:
+                    if Flag.HIDDEN in test['flags']:
+                        continue
+
                     test_ = deepcopy(test)
                     test_['parameters'] = {}
                     test_['subtest_id'] = ''
@@ -76,6 +79,9 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
                                     if all(param in issue_detail['link'] for param in parameters_string):
                                         subtest_['issues_details'] = [issue_detail]
                                         break
+
+                            if 'execution_id' in subtest:
+                                subtest_['execution_id'] = subtest['execution_id']
 
                             subtest_['result'] = subtest['result']
                             subtest_['subtests'] = []  # clear the subtests, now the test is the subtest actually
@@ -113,6 +119,7 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
         testsuite: dict,
         test_plan_paths: dict[str, str] | None = None,
         issue_list_path: str | None = None,
+        test_summary_path: str | None = None,
         evaluation_policy: CoveragePolicy | Callable[[list[str]], str] = CoveragePolicy.STRICT,
         disable_progress_bars: bool = True,
     ) -> str:
@@ -144,7 +151,11 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
                 bar_format=self.TQDM_BAR_FORMAT,
             )
         ):
-            test_case_id = test['test_uuid'] + test['subtest_id']
+            if Flag.MULTIPLE_TEST_EXECUTIONS in test['flags']:
+                exec_id = test.get('execution_id') or index
+                test_case_id = f'{test["test_uuid"]}{test["subtest_id"]}_{exec_id}'
+            else:
+                test_case_id = test['test_uuid'] + test['subtest_id']
 
             seen_reqs_in_test = set()
             for requirement in test.get('requirements', []):
@@ -295,6 +306,7 @@ class HtmlFeatureSummaryOutput(HtmlOutput):
             feature_results_summary=feature_results_summary,
             test_plan_paths=test_plan_paths,
             issue_list_path=issue_list_path,
+            test_summary_path=test_summary_path,
             brunhilda_version=brunhilda_version,
         )
         return rendered

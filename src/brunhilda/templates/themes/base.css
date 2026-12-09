@@ -1471,6 +1471,10 @@ ol.lowerroman {
     max-width: 25vw;
 }
 
+.issues-table__anchor_highlight {
+    border: 3px solid #373737;
+}
+
 
 
 /**************************************/

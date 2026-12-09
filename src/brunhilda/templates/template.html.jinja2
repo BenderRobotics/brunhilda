@@ -9,125 +9,6 @@
         <style>
             {% include "themes/base.css" %}
         </style>
-        <script src="https://code.jquery.com/jquery-3.4.1.slim.js"></script>
-        <script>
-            const possibleResults = ['passed', 'failed', 'errored', 'skipped', 'expected-failure', 'unexpected-success'];
-
-            $(document).ready(function() {
-                for (const result of possibleResults) {
-                    (function(r) {
-                        $("#run-summary--" + r).change(function() {
-                            if (this.checked) {
-                                $(".test--" + r).removeClass("test--hidden")
-                            }
-                            else {
-                                $(".test--" + r).addClass("test--hidden")
-                            }
-                        });
-                    })(result);
-                }
-
-                $(window).keypress(function( event ) {
-                    var selector = null;
-
-                    /* E */
-                    if (event.which == 69 || event.which == 101) {
-                        selector = ".test--errored, .test--has-warning";
-                    }
-                    /* P */
-                    else if (event.which == 80 || event.which == 112) {
-                        selector = ".test--passed";
-                    }
-                    /* F */
-                    else if (event.which == 70 || event.which == 102) {
-                        selector = ".test--failed";
-                    }
-                    /* S */
-                    else if (event.which == 83 || event.which == 115) {
-                        selector = ".test--skipped";
-                    }
-                    /* X */
-                    else if (event.which == 88 || event.which == 120) {
-                        selector = ".test--expected-failure";
-                    }
-                    /* U */
-                    else if (event.which == 85 || event.which == 117) {
-                        selector = ".test--unexpected-success";
-                    }
-                    /* C */
-                    else if (event.which == 67 || event.which == 99) {
-                        $('.test__expander').prop('checked', false);
-                    }
-
-
-                    if (selector != null) {
-                        var current = $(".test--current");
-                        var targets = $(selector);
-                        var target = null;
-
-                        if (targets.length == 0) {
-                            return;
-                        }
-                        else if (current.length == 0) {
-                            target = $(targets).first();
-                        }
-                        else {
-                            const n = $(current).prevAll(selector).length;
-                            var next = false;
-
-                            /* Up - reverse order */
-                            if (event.shiftKey) {
-                                targets = $(targets.get().reverse())
-                            }
-
-                            for (var t of targets) {
-                                var nth = $(t).prevAll(selector).length;
-                                if (((nth > n) && !event.shiftKey) ||
-                                    ((nth < n) && event.shiftKey)) {
-                                    target = $(t)
-                                    break;
-                                }
-                            }
-
-                            if (target == null || target.length == 0) {
-                                target = $(targets).first();
-                            }
-                        }
-
-                        if (target.length != 0) {
-                            var y = target.offset().top;
-                            $(current).removeClass("test--current");
-                            $(target).addClass("test--current").find("input").prop("checked", true);
-                            $(document).scrollTop(y);
-                        }
-                    }
-                });
-
-                // === Checkbox activation by hash ===
-                const hash = window.location.hash;
-
-                if (hash) {
-                    const testUUID = hash.substring(1); // remove # from hash
-                    const checkboxId = 'test_expand.' + testUUID;
-                    const $checkbox = $('#' + CSS.escape(checkboxId));
-
-                    if ($checkbox.length && !$checkbox.prop('checked')) {
-                        $checkbox.prop('checked', true);
-                    }
-                }
-
-                // === Width mode switch ===
-                $('.btn-width-mode').click(function() {
-                    $('.btn-width-mode').removeClass('active');
-                    $(this).addClass('active');
-
-                    const mode = $(this).data('mode');
-
-                    $('body').removeClass('report-mode--narrow report-mode--wide report-mode--full')
-                            .addClass('report-mode--' + mode);
-                });
-            });
-        </script>
     </head>
     <body class="report-mode--wide">
         <h1>Test Run Report {% if env_info.name %}<strong>[{{ env_info.name }}]</strong>{% endif %}</h1>
@@ -369,5 +250,124 @@
                 </div>
             </div>
         </section>
+
+    <script>
+            const possibleResults = ['passed', 'failed', 'errored', 'skipped', 'expected-failure', 'unexpected-success'];
+
+            $(document).ready(function() {
+                for (const result of possibleResults) {
+                    (function(r) {
+                        $("#run-summary--" + r).change(function() {
+                            if (this.checked) {
+                                $(".test--" + r).removeClass("test--hidden")
+                            }
+                            else {
+                                $(".test--" + r).addClass("test--hidden")
+                            }
+                        });
+                    })(result);
+                }
+
+                $(window).keypress(function( event ) {
+                    var selector = null;
+
+                    /* E */
+                    if (event.which == 69 || event.which == 101) {
+                        selector = ".test--errored, .test--has-warning";
+                    }
+                    /* P */
+                    else if (event.which == 80 || event.which == 112) {
+                        selector = ".test--passed";
+                    }
+                    /* F */
+                    else if (event.which == 70 || event.which == 102) {
+                        selector = ".test--failed";
+                    }
+                    /* S */
+                    else if (event.which == 83 || event.which == 115) {
+                        selector = ".test--skipped";
+                    }
+                    /* X */
+                    else if (event.which == 88 || event.which == 120) {
+                        selector = ".test--expected-failure";
+                    }
+                    /* U */
+                    else if (event.which == 85 || event.which == 117) {
+                        selector = ".test--unexpected-success";
+                    }
+                    /* C */
+                    else if (event.which == 67 || event.which == 99) {
+                        $('.test__expander').prop('checked', false);
+                    }
+
+
+                    if (selector != null) {
+                        var current = $(".test--current");
+                        var targets = $(selector);
+                        var target = null;
+
+                        if (targets.length == 0) {
+                            return;
+                        }
+                        else if (current.length == 0) {
+                            target = $(targets).first();
+                        }
+                        else {
+                            const n = $(current).prevAll(selector).length;
+                            var next = false;
+
+                            /* Up - reverse order */
+                            if (event.shiftKey) {
+                                targets = $(targets.get().reverse())
+                            }
+
+                            for (var t of targets) {
+                                var nth = $(t).prevAll(selector).length;
+                                if (((nth > n) && !event.shiftKey) ||
+                                    ((nth < n) && event.shiftKey)) {
+                                    target = $(t)
+                                    break;
+                                }
+                            }
+
+                            if (target == null || target.length == 0) {
+                                target = $(targets).first();
+                            }
+                        }
+
+                        if (target.length != 0) {
+                            var y = target.offset().top;
+                            $(current).removeClass("test--current");
+                            $(target).addClass("test--current").find("input").prop("checked", true);
+                            $(document).scrollTop(y);
+                        }
+                    }
+                });
+
+                // === Checkbox activation by hash ===
+                const hash = window.location.hash;
+
+                if (hash) {
+                    const testUUID = hash.substring(1); // remove # from hash
+                    const checkboxId = 'test_expand.' + testUUID;
+                    const $checkbox = $('#' + CSS.escape(checkboxId));
+
+                    if ($checkbox.length && !$checkbox.prop('checked')) {
+                        $checkbox.prop('checked', true);
+                    }
+                }
+
+                // === Width mode switch ===
+                $('.btn-width-mode').click(function() {
+                    $('.btn-width-mode').removeClass('active');
+                    $(this).addClass('active');
+
+                    const mode = $(this).data('mode');
+
+                    $('body').removeClass('report-mode--narrow report-mode--wide report-mode--full')
+                            .addClass('report-mode--' + mode);
+                });
+            });
+        </script>
     </body>
 </html>
